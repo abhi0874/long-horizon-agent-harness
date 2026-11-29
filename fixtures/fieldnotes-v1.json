@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/branch-visits",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "The counter covered six open days in April. April recorded 84 visits over six open days. Volunteer shifts were counted separately.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/repair-bench",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "The repair bench logged 48 lamps and restored 36 to service. Eight radios also arrived but belong to another series.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/orchard-spring",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "The spring survey counted 42 occupied nest boxes. The team inspected 60 boxes in the east orchard.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/orchard-autumn",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "The autumn survey counted 51 occupied nest boxes. The same 60 east orchard boxes were inspected.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/reserve-order",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "The depot requested 70 folding chairs for the evening workshop. The request excludes display furniture.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://example.org/fieldnotes/reserve-stock",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "Only 54 folding chairs passed the pre-event inspection. Twelve display stools were also available.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}

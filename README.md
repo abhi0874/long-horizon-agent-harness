@@ -1,0 +1,113 @@
+# Long-Horizon Agent Harness
+
+A private, local-first Python CLI for durable model and tool workflows. Milestone 1 supports cited research reports, small tested Python projects, structured documents and static websites. Milestone 2 adds source-linked memory, sequential delegation, approval hardening, stuck detection and offline trace inspection. The qualified real provider is local Ollama. The scripted provider powers offline regression tests.
+
+The harness keeps a persistent task list, charges model and tool attempts before dispatch, and records approvals, results and artifact hashes in SQLite. It can reconcile an interrupted run and replay recorded decisions offline. The standalone CLI validates operator-supplied artifact hashes. The benchmark independently grades report evidence, code behavior, document structure and static site assets.
+
+```mermaid
+flowchart LR
+    U[Local operator] --> C[Typer CLI]
+    C --> E[Execution engine]
+    E --> M[Loopback Ollama or scripted mock]
+    E --> S[(SQLite state and journal)]
+    E --> T[Typed tool registry]
+    T --> F[Host fetch broker]
+    T --> D[Network-isolated Docker]
+    T --> A[Content-addressed artifacts]
+    S --> R[Offline replay in a scratch store]
+    A --> R
+    A --> V[Independent benchmark validators]
+```
+
+![Offline trace viewer showing a successful scripted recovery with 20 charged steps and 44 events](docs/images/synthetic-trace.png)
+
+The screenshot shows a synthetic recovery test with a fixed clock. Its token charges come from the scripted provider.
+
+## Prerequisites and installation
+
+Run the following commands from the repository root using uv, Git and Python 3.12.13 on a local filesystem. Platform qualification was on Apple Silicon macOS. Routine checks use the locked Python environment. Live tasks require Ollama and the cached `qwen3.8:latest` identified by the API digest below. Docker-backed tasks and grading require the existing local Unix socket at `~/.docker/run/docker.sock` and the cached linux/amd64 image identified in the sandbox guide. The review package contains source, synthetic fixtures and documentation. Live demos require the exact model in your local cache, and Docker validation requires the pinned image. [Sandbox guide](docs/tools-and-sandbox.md)
+
+```sh
+uv python install 3.12.13
+uv sync --locked
+uv lock --check
+uv run --locked harness --help
+```
+
+## Run locally
+
+Start the dedicated server in a separate terminal. For the demonstration, the model must already be cached.
+
+```sh
+OLLAMA_HOST=127.0.0.1:11439 OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_NUM_PARALLEL=1 OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+Run the demo from the checkout. It submits a real task, independently verifies its bytes, replays its journal, then runs a synthetic process-kill recovery case. It creates a fresh private directory under `.runs/`.
+
+```sh
+sh smoke/demo.sh
+```
+
+For manual CLI operation, use a fresh run path and supply the required artifact name and digest.
+
+```sh
+mkdir -p .runs
+HARNESS_PROVIDER=ollama HARNESS_MAX_TOKENS=20000 HARNESS_TIMEOUT_S=60 \
+  uv run --locked harness submit .runs/proof 'Write exactly ORBIT-7 into proof.txt with no newline.' \
+  proof.txt d8982cb287e5106dab981c09e681d9d58febce97d5e8eea812c857c1f78f6887
+uv run --locked harness execute .runs/proof
+uv run --locked harness status .runs/proof
+uv run --locked harness replay .runs/proof
+```
+
+Use `harness resume DIRECTORY` after interruption. Use `harness approve DIRECTORY APPROVAL_ID` or `harness deny DIRECTORY APPROVAL_ID` for a pending exact action, and `harness cancel DIRECTORY` to stop a run. Configuration precedence is environment, local `.env`, then defaults. Default provider configuration is scripted mock for Python callers. The CLI live driver uses the qualified Ollama model. [CLI and settings](docs/agent-loop.md) · [Troubleshooting](docs/troubleshooting.md)
+
+## Milestone 2 controls
+
+- Set `HARNESS_COMPACTION_PERCENT=75` before submission to enable source-linked extractive memory. Each classifier call consumes ordinary step, time and token budget. [Memory policy](docs/context-memory.md)
+- Pass `--delegation FILE` once per operator-defined JSON contract to `harness submit`. Children run sequentially with explicitly selected inputs and read-only permissions. Their model and tool attempts charge the parent budget. [Delegation contract and example](docs/sequential-delegation.md)
+- Set `HARNESS_STUCK_THRESHOLD=3` to detect repeated behavior. Set `HARNESS_STUCK_RECOVERIES` to bound corrective calls (default 2, range 0–8). Legitimate polling can trigger a pause. [Detection rules](docs/stuck-detection.md)
+- Export with `uv run --locked harness trace DIRECTORY OUTPUT.html`. Choose a fresh path outside the run. Open the file offline to inspect budgets and filter timeline entries. Keep exports private. [Trace viewer](docs/trace-viewer.md)
+
+The operator approves an exact pending action through the local CLI. Untrusted observations, retained memory and child returns carry evidence without granting authority. Prompt injection can still influence permitted behavior or outputs. [Approval and injection checks](docs/security-and-threat-model.md#approval-and-prompt-injection-checks--step-17)
+
+The Milestone 2 demo runs two local tasks, verifies artifacts and budget accounting, replays both runs and creates their HTML traces. [Demo commands and checkpoint](docs/milestone-2-checkpoint.md#reproduce-the-local-demonstration)
+
+## Evaluation and checks
+
+The 16-task benchmark covers five research tasks, five coding tasks, three documents and three sites. On November 29, 2026, the six-task retest ran three repetitions per arm. The harness passed 18/18 and the naive loop passed 9/18, compared with 0/18 each in the original cohort. The local model was Ollama 0.40.16 with `qwen3.8:latest`, API digest `47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163`. The retest followed failure-driven tuning. The result describes these tasks and this model. All 36 retest journals replayed offline. A separate synthetic recovery run completed at 100 charged steps. [Public-safe results](docs/experiment-results.md) · [Milestone evidence](docs/milestone-1-checkpoint.md)
+
+The compaction ablation yielded 9/9 successes per setting. Memory-bearing requests shrank 5.8% against their raw-receipt equivalents. Classification raised total token use 23.2%, and neither setting exhausted context. [Ablation results](docs/context-ablation-results.md)
+
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy src tests smoke
+uv run --locked pytest --cov --cov-report=term-missing
+uv run --locked pytest -q integration
+uv run --locked python -m long_horizon_agent_harness.evaluation.runner --mode mock --arm both --repetitions 2
+git diff --check
+```
+
+Routine pytest and the configured quality workflow use offline fixtures. The integration and benchmark commands require the local Docker image. Run Gitleaks 8.30.1 in directory mode against a temporary snapshot of intended tracked files with `--config .gitleaks.toml --redact=100`. Run its Git-history scan once commits exist.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `src/long_horizon_agent_harness/` | CLI, execution engine, persistence, providers, sandbox, research and evaluation |
+| `tests/` | Routine offline tests, including process-kill recovery and synthetic endurance |
+| `integration/`, `smoke/` | Local Docker integrations and opt-in Ollama checks and demo |
+| `fixtures/` | Reviewed synthetic research corpora |
+| `docs/`, `.github/workflows/` | Architecture, evidence and verification workflows |
+| `.runs/` | Private, ignored journals, artifacts and experimental records |
+
+## Boundaries and limitations
+
+The host broker scopes web access and treats fetched text as untrusted. Docker has no network, runs as non-root with dropped capabilities, and receives bounded scratch space and read-only staged inputs. Docker shares a kernel and does not provide a hard security boundary. Arbitrary program execution requires exact approval. Keep local run directories, credentials and traces private. [Threat model](docs/security-and-threat-model.md)
+
+Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Model reliability outside the retest, hosted CI and other platforms remain unverified. [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
+
+## Licensing
+
+The harness is available under the MIT License. Third-party dependencies retain their own licenses. [MIT License](LICENSE) · [Dependency licenses](docs/dependency-licenses.md)

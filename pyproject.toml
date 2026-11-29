@@ -1,0 +1,44 @@
+[project]
+name = "long-horizon-agent-harness"
+version = "0.1.0"
+description = "Local-first agent harness with durable execution, offline replay, and benchmark evaluation"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpcore>=1,<2",
+    "httpx>=0.28,<0.29",
+    "pydantic>=2.12,<3",
+    "python-dotenv>=1,<2",
+    "trafilatura>=2,<3",
+    "typer>=0.15,<1",
+]
+
+[project.scripts]
+harness = "long_horizon_agent_harness.cli:app"
+
+[build-system]
+requires = ["uv_build==0.11.26"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["mypy", "pytest", "pytest-cov", "ruff"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.coverage.run]
+source = ["long_horizon_agent_harness"]
+branch = true

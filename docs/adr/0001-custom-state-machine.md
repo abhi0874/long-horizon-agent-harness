@@ -1,0 +1,11 @@
+# ADR 0001 · Own the execution state machine
+
+**Status:** Proposed for Step 1 review. **Scope:** The private, single-host Milestone 1 harness.
+
+**Decision.** Use a small Python 3.12 transition engine with Pydantic action/state contracts, Typer commands and explicit sqlite3 transactions. The engine owns the attempt lifecycle and keeps policy, budget, approval, replay and artifact publication boundaries visible. Docker executes isolated programs. This choice makes the temporal contract inspectable down to the committed row that permits dispatch.
+
+**Why it matters.** Suppose the operator approved one shell action and the owner dies before recording its result. The reviewer should be able to point to the consumed approval, charged attempt, original workspace digest and transition that prevents another execution. Designing and testing those boundaries builds the operator's ability to explain persistence, concurrency and failure recovery in interviews. It also fits a sequential workload with a fixed tool vocabulary and a 120-hour target.
+
+**Alternative considered.** LangGraph provides durable execution through persistence and checkpoints and supports resumption and human intervention. It would be reasonable to use those facilities. This project would still need its own definition of an attempt, accounting for unknown provider usage, external artifact publication, scoped shell approvals and first-divergence comparisons. Aligning a second checkpoint model with the selected authoritative tables would add integration and explanation work for this milestone. [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+**Cost and reconsideration.** We own the transition table, schema evolution, failure injection, replay compatibility and debugging tools. A missing guard can permit a duplicate effect. Keep the engine serial, retain explicit transaction boundaries and require crash/replay tests at those boundaries. Prefer LangGraph in a future project when established graph orchestration, branching or checkpoint tooling provides more value than bespoke attempt accounting and the team can adopt its persistence model. This decision adds no later-milestone features to Milestone 1.

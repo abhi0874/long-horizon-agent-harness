@@ -1,0 +1,171 @@
+{
+  "calls": [
+    {
+      "step": 1,
+      "kind": "generate",
+      "bytes": 2153,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 3,
+      "kind": "generate",
+      "bytes": 3286,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 5,
+      "kind": "compact",
+      "bytes": 2598,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 6,
+      "kind": "generate",
+      "bytes": 3805,
+      "raw_equivalent_bytes": 4420,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 8,
+      "kind": "compact",
+      "bytes": 2598,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 9,
+      "kind": "generate",
+      "bytes": 4324,
+      "raw_equivalent_bytes": 5554,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 11,
+      "kind": "compact",
+      "bytes": 2598,
+      "raw_equivalent_bytes": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "elapsed_us": 0,
+      "status": "unknown"
+    },
+    {
+      "step": 12,
+      "kind": "compact",
+      "bytes": 2598,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 13,
+      "kind": "generate",
+      "bytes": 4845,
+      "raw_equivalent_bytes": 6689,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 15,
+      "kind": "compact",
+      "bytes": 2599,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 16,
+      "kind": "generate",
+      "bytes": 5366,
+      "raw_equivalent_bytes": 7824,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 18,
+      "kind": "compact",
+      "bytes": 2599,
+      "raw_equivalent_bytes": null,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    },
+    {
+      "step": 19,
+      "kind": "generate",
+      "bytes": 5887,
+      "raw_equivalent_bytes": 8959,
+      "input_tokens": 4,
+      "output_tokens": 3,
+      "elapsed_us": 0,
+      "status": "succeeded"
+    }
+  ],
+  "verified_memories": [
+    {
+      "source_step": 2,
+      "summary_step": 5,
+      "tool": "fetch_url"
+    },
+    {
+      "source_step": 4,
+      "summary_step": 8,
+      "tool": "fetch_url"
+    },
+    {
+      "source_step": 7,
+      "summary_step": 12,
+      "tool": "fetch_url"
+    },
+    {
+      "source_step": 10,
+      "summary_step": 15,
+      "tool": "fetch_url"
+    },
+    {
+      "source_step": 14,
+      "summary_step": 18,
+      "tool": "fetch_url"
+    }
+  ],
+  "replayed_events": 44,
+  "context_exhausted": false,
+  "steps": 20,
+  "charged_tokens": 3962,
+  "status": "succeeded",
+  "verified_cited_readings": 6,
+  "artifact_matches": true,
+  "fully_charged_unknown_holds": [
+    3878
+  ]
+}

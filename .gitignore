@@ -1,0 +1,55 @@
+# Local secrets
+.env
+.env.*
+.envrc
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+
+# Run data and generated outputs
+.run.lock
+blobs/
+.runs/
+runs/
+runtime/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+logs/
+traces/
+checkpoints/
+replay/
+replays/
+*.trace
+*.replay
+artifacts/
+generated/
+
+# Environments, caches and build output
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv-cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+build/
+dist/
+.DS_Store
+
+# Track only the reviewed synthetic research corpora.
+/fixtures/*
+!/fixtures/research-v1.json
+!/fixtures/fieldnotes-v1.json

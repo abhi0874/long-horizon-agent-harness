@@ -1,0 +1,1827 @@
+{
+  "model": "qwen3.8:latest",
+  "model_digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+  "ollama": "0.40.16",
+  "context_tokens": 8192,
+  "git_commit": null,
+  "freeze_hash": "d4136010eb57a1929a2b9b2b51e195daa6ddd3a0b2d354330acb433d17bd265f",
+  "local_trials": [
+    {
+      "setting": "off",
+      "task": "orchard-change",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 5335,
+      "output_tokens": 222,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 14207,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "57b38726b273d49e7da068b76f80a10b198d8cbd5bd73984fdcc53ee683be4f4",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3442,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 36,
+          "elapsed_us": 3166816,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4206,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1244,
+          "output_tokens": 36,
+          "elapsed_us": 3353943,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4969,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1546,
+          "output_tokens": 145,
+          "elapsed_us": 4152782,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 6026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1608,
+          "output_tokens": 5,
+          "elapsed_us": 3513419,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 18,
+      "context_exhausted": false,
+      "steps": 7,
+      "charged_tokens": 5557
+    },
+    {
+      "setting": "on",
+      "task": "orchard-change",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7261,
+      "output_tokens": 234,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 14193,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "123c543173cdc47b9c96f173fed7a2d279a24a83c4939b0fda8c19725adc54ef",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3463,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 36,
+          "elapsed_us": 1130460,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4124,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1236,
+          "output_tokens": 36,
+          "elapsed_us": 1549622,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 3930,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1029,
+          "output_tokens": 6,
+          "elapsed_us": 2354271,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4695,
+          "raw_equivalent_bytes": 4784,
+          "input_tokens": 1465,
+          "output_tokens": 145,
+          "elapsed_us": 3577135,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4275,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1134,
+          "output_tokens": 6,
+          "elapsed_us": 2509627,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5556,
+          "raw_equivalent_bytes": 5734,
+          "input_tokens": 1454,
+          "output_tokens": 5,
+          "elapsed_us": 3048116,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7495
+    },
+    {
+      "setting": "on",
+      "task": "chair-shortfall",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7198,
+      "output_tokens": 227,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 15360,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "9182db80432174ac50f8b2481f1fb09e44635d4c2d4625f8ac50714166d8304b",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3529,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 34,
+          "elapsed_us": 2369206,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4194,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1218,
+          "output_tokens": 34,
+          "elapsed_us": 1986457,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4000,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1013,
+          "output_tokens": 6,
+          "elapsed_us": 2293369,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4766,
+          "raw_equivalent_bytes": 4855,
+          "input_tokens": 1457,
+          "output_tokens": 142,
+          "elapsed_us": 3219396,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4342,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1131,
+          "output_tokens": 6,
+          "elapsed_us": 2402222,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5627,
+          "raw_equivalent_bytes": 5805,
+          "input_tokens": 1436,
+          "output_tokens": 5,
+          "elapsed_us": 3063954,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7425
+    },
+    {
+      "setting": "off",
+      "task": "chair-shortfall",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7319,
+      "output_tokens": 249,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 12750,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "baefe6795984e60c781885ab17cba456fa4932b1b46885548858044841c18f18",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3508,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 34,
+          "elapsed_us": 1023122,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4276,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1226,
+          "output_tokens": 34,
+          "elapsed_us": 1518843,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 5040,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1531,
+          "output_tokens": 34,
+          "elapsed_us": 2640869,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 5809,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1822,
+          "output_tokens": 142,
+          "elapsed_us": 3913121,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 6603,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1803,
+          "output_tokens": 5,
+          "elapsed_us": 3631023,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7568
+    },
+    {
+      "setting": "off",
+      "task": "trail-directory",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7970,
+      "output_tokens": 560,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 23999,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "9cefd37b71f17cda83bccbc2610e94b6000261759c40d7cd99909e4c0cf529e9",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3398,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 932,
+          "output_tokens": 59,
+          "elapsed_us": 3033879,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4155,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1291,
+          "output_tokens": 167,
+          "elapsed_us": 5382283,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4910,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1677,
+          "output_tokens": 167,
+          "elapsed_us": 5391559,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 5665,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2040,
+          "output_tokens": 162,
+          "elapsed_us": 5541213,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 6492,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2030,
+          "output_tokens": 5,
+          "elapsed_us": 4233137,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 8530
+    },
+    {
+      "setting": "on",
+      "task": "trail-directory",
+      "repetition": 1,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 10327,
+      "output_tokens": 568,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 25670,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "b370bc772352768ccdc6aa2ba21092d9d2b861efabdcc6d7917771b3499a419f",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3419,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 938,
+          "output_tokens": 59,
+          "elapsed_us": 2035460,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4069,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1282,
+          "output_tokens": 167,
+          "elapsed_us": 4066618,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1073,
+          "output_tokens": 4,
+          "elapsed_us": 2317867,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4448,
+          "raw_equivalent_bytes": 4717,
+          "input_tokens": 1471,
+          "output_tokens": 163,
+          "elapsed_us": 4341515,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4086,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1137,
+          "output_tokens": 4,
+          "elapsed_us": 2415986,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 4822,
+          "raw_equivalent_bytes": 5365,
+          "input_tokens": 1636,
+          "output_tokens": 162,
+          "elapsed_us": 4888468,
+          "status": "succeeded"
+        },
+        {
+          "step": 11,
+          "kind": "compact",
+          "bytes": 4434,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1240,
+          "output_tokens": 4,
+          "elapsed_us": 2228187,
+          "status": "succeeded"
+        },
+        {
+          "step": 12,
+          "kind": "generate",
+          "bytes": 5502,
+          "raw_equivalent_bytes": 6318,
+          "input_tokens": 1550,
+          "output_tokens": 5,
+          "elapsed_us": 2964627,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 7,
+          "summary_step": 11,
+          "tool": "write_file"
+        }
+      ],
+      "replayed_events": 28,
+      "context_exhausted": false,
+      "steps": 12,
+      "charged_tokens": 10895
+    },
+    {
+      "setting": "on",
+      "task": "orchard-change",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7261,
+      "output_tokens": 234,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 15164,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "6c6b55a43dd6f899940a7a13b0e36f062f3197b66991ff40dc0d26bb0c79959a",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3463,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 36,
+          "elapsed_us": 2419411,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4124,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1236,
+          "output_tokens": 36,
+          "elapsed_us": 1974814,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 3930,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1029,
+          "output_tokens": 6,
+          "elapsed_us": 2187689,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4695,
+          "raw_equivalent_bytes": 4784,
+          "input_tokens": 1465,
+          "output_tokens": 145,
+          "elapsed_us": 3436600,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4275,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1134,
+          "output_tokens": 6,
+          "elapsed_us": 2418251,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5556,
+          "raw_equivalent_bytes": 5734,
+          "input_tokens": 1454,
+          "output_tokens": 5,
+          "elapsed_us": 2691738,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7495
+    },
+    {
+      "setting": "off",
+      "task": "orchard-change",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 5335,
+      "output_tokens": 222,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 9373,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "79e21ab28a7379cae4abc35093eefda5f32436804ae4ac7b3bb459bf09f9ce51",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3442,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 36,
+          "elapsed_us": 1024122,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4206,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1244,
+          "output_tokens": 36,
+          "elapsed_us": 1507110,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4969,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1546,
+          "output_tokens": 145,
+          "elapsed_us": 3657133,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 6026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1608,
+          "output_tokens": 5,
+          "elapsed_us": 3164402,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 18,
+      "context_exhausted": false,
+      "steps": 7,
+      "charged_tokens": 5557
+    },
+    {
+      "setting": "off",
+      "task": "chair-shortfall",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7319,
+      "output_tokens": 249,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 14031,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "53776d13dbc4a2aaa9ec059dc40399a7c2af6592cd63377ceb6372c929f0a326",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3508,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 34,
+          "elapsed_us": 2369414,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4276,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1226,
+          "output_tokens": 34,
+          "elapsed_us": 1896230,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 5040,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1531,
+          "output_tokens": 34,
+          "elapsed_us": 2142644,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 5809,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1822,
+          "output_tokens": 142,
+          "elapsed_us": 4047560,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 6603,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1803,
+          "output_tokens": 5,
+          "elapsed_us": 3551168,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7568
+    },
+    {
+      "setting": "on",
+      "task": "chair-shortfall",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7198,
+      "output_tokens": 227,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 13085,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "18deade7ac0b39b1af45a8bac7eb8aab985ebef626a0dcf8dc490cd783addd57",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3529,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 34,
+          "elapsed_us": 1008925,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4194,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1218,
+          "output_tokens": 34,
+          "elapsed_us": 1502895,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4000,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1013,
+          "output_tokens": 6,
+          "elapsed_us": 2175434,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4766,
+          "raw_equivalent_bytes": 4855,
+          "input_tokens": 1457,
+          "output_tokens": 142,
+          "elapsed_us": 3297389,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4342,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1131,
+          "output_tokens": 6,
+          "elapsed_us": 2395870,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5627,
+          "raw_equivalent_bytes": 5805,
+          "input_tokens": 1436,
+          "output_tokens": 5,
+          "elapsed_us": 2679614,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7425
+    },
+    {
+      "setting": "on",
+      "task": "trail-directory",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 10354,
+      "output_tokens": 572,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 28009,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "bb52b7d9d022084e72008ea4205d18b10e43153ab39e26a57791dad808374ad4",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3419,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 938,
+          "output_tokens": 59,
+          "elapsed_us": 2893054,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4069,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1282,
+          "output_tokens": 167,
+          "elapsed_us": 5035437,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1073,
+          "output_tokens": 4,
+          "elapsed_us": 2303287,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4448,
+          "raw_equivalent_bytes": 4717,
+          "input_tokens": 1471,
+          "output_tokens": 167,
+          "elapsed_us": 4466602,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4086,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1141,
+          "output_tokens": 4,
+          "elapsed_us": 2402634,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 4822,
+          "raw_equivalent_bytes": 5365,
+          "input_tokens": 1644,
+          "output_tokens": 162,
+          "elapsed_us": 5181409,
+          "status": "succeeded"
+        },
+        {
+          "step": 11,
+          "kind": "compact",
+          "bytes": 4434,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1246,
+          "output_tokens": 4,
+          "elapsed_us": 2383355,
+          "status": "succeeded"
+        },
+        {
+          "step": 12,
+          "kind": "generate",
+          "bytes": 5502,
+          "raw_equivalent_bytes": 6318,
+          "input_tokens": 1559,
+          "output_tokens": 5,
+          "elapsed_us": 2922347,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 7,
+          "summary_step": 11,
+          "tool": "write_file"
+        }
+      ],
+      "replayed_events": 28,
+      "context_exhausted": false,
+      "steps": 12,
+      "charged_tokens": 10926
+    },
+    {
+      "setting": "off",
+      "task": "trail-directory",
+      "repetition": 2,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7970,
+      "output_tokens": 560,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 20709,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "ac46f0f0fcc7a492f1b7373cd6919b44ef3831605bf56c385404545ef59f98bc",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3398,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 932,
+          "output_tokens": 59,
+          "elapsed_us": 1931164,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4155,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1291,
+          "output_tokens": 167,
+          "elapsed_us": 4057804,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4910,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1677,
+          "output_tokens": 167,
+          "elapsed_us": 4912826,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 5665,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2040,
+          "output_tokens": 162,
+          "elapsed_us": 5548158,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 6492,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2030,
+          "output_tokens": 5,
+          "elapsed_us": 3843170,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 8530
+    },
+    {
+      "setting": "off",
+      "task": "orchard-change",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 5335,
+      "output_tokens": 222,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 12446,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "ea82edac417ebada9d6adfef90914547948ab143fb11e7733909bbfe1a8b0e3b",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3442,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 36,
+          "elapsed_us": 2435133,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4206,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1244,
+          "output_tokens": 36,
+          "elapsed_us": 3095444,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4969,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1546,
+          "output_tokens": 145,
+          "elapsed_us": 3692979,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 6026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1608,
+          "output_tokens": 5,
+          "elapsed_us": 3202784,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 18,
+      "context_exhausted": false,
+      "steps": 7,
+      "charged_tokens": 5557
+    },
+    {
+      "setting": "on",
+      "task": "orchard-change",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7261,
+      "output_tokens": 234,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 14411,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "d86ef9b1e165ef4a9a2f517b86e5c3dba49ad4a056cc0f6f5724a307e4204a73",
+      "fixture_hash": "ab0b6a54b1ebfea3d2bb7653dca7f933bd28152a3cd9ca1aff69c6fd98e6e081",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "65abc5e9f38b380529a850afbbe2ef2ded747eb1325d36fef43b986f8220a671",
+      "state_hash": "8ff4c2bf9a5d7bf5b95b192cf4a4b3b8b4d5206d21f2f156350ec386d7d5844e",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3463,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 36,
+          "elapsed_us": 1025708,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4124,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1236,
+          "output_tokens": 36,
+          "elapsed_us": 1623491,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 3930,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1029,
+          "output_tokens": 6,
+          "elapsed_us": 2420288,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4695,
+          "raw_equivalent_bytes": 4784,
+          "input_tokens": 1465,
+          "output_tokens": 145,
+          "elapsed_us": 4033186,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4275,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1134,
+          "output_tokens": 6,
+          "elapsed_us": 2524084,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5556,
+          "raw_equivalent_bytes": 5734,
+          "input_tokens": 1454,
+          "output_tokens": 5,
+          "elapsed_us": 2757517,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7495
+    },
+    {
+      "setting": "on",
+      "task": "chair-shortfall",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7198,
+      "output_tokens": 227,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 15390,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "f95ef300457db98d4499281df08ad7c451c260ba8c154f7f41bbffa73f9d783d",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3529,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 943,
+          "output_tokens": 34,
+          "elapsed_us": 2467278,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4194,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1218,
+          "output_tokens": 34,
+          "elapsed_us": 1968343,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4000,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1013,
+          "output_tokens": 6,
+          "elapsed_us": 2213205,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4766,
+          "raw_equivalent_bytes": 4855,
+          "input_tokens": 1457,
+          "output_tokens": 142,
+          "elapsed_us": 3495072,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4342,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1131,
+          "output_tokens": 6,
+          "elapsed_us": 2502492,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 5627,
+          "raw_equivalent_bytes": 5805,
+          "input_tokens": 1436,
+          "output_tokens": 5,
+          "elapsed_us": 2713233,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "fetch_url"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "fetch_url"
+        }
+      ],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 7425
+    },
+    {
+      "setting": "off",
+      "task": "chair-shortfall",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 5280,
+      "output_tokens": 215,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 9573,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "8ef4ba93f299860cf0355359a695cc5643f27507b8447d2468e8f9400af409ec",
+      "fixture_hash": "a45a6d283bbb93badd7e9e52175b370f11fdbe7117aecb72f52d1986cc54a825",
+      "fixture_version": "fieldnotes-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "e4bd3d1f6b970be59d58c3c71cfa88386a6f11271a1ece1710b7fa3daacc9a5f",
+      "state_hash": "6ca84b8dc515adce2fcd2b3396fe36a37a8ebf44c7dee4a115d93ac3426857e9",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3508,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 937,
+          "output_tokens": 34,
+          "elapsed_us": 1071591,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4276,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1226,
+          "output_tokens": 34,
+          "elapsed_us": 1616061,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 5040,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1531,
+          "output_tokens": 142,
+          "elapsed_us": 3737734,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 6097,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1586,
+          "output_tokens": 5,
+          "elapsed_us": 3124555,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 18,
+      "context_exhausted": false,
+      "steps": 7,
+      "charged_tokens": 5495
+    },
+    {
+      "setting": "off",
+      "task": "trail-directory",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 7970,
+      "output_tokens": 560,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 23697,
+      "budget": {
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "d525e562ddbb6526d578eb70db07d72e4445c5bf310d28a8ae2d82c288c9885d",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3398,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 932,
+          "output_tokens": 59,
+          "elapsed_us": 3000010,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4155,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1291,
+          "output_tokens": 167,
+          "elapsed_us": 5101243,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "generate",
+          "bytes": 4910,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1677,
+          "output_tokens": 167,
+          "elapsed_us": 5264684,
+          "status": "succeeded"
+        },
+        {
+          "step": 7,
+          "kind": "generate",
+          "bytes": 5665,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2040,
+          "output_tokens": 162,
+          "elapsed_us": 5973825,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 6492,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 2030,
+          "output_tokens": 5,
+          "elapsed_us": 3937318,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [],
+      "replayed_events": 22,
+      "context_exhausted": false,
+      "steps": 9,
+      "charged_tokens": 8530
+    },
+    {
+      "setting": "on",
+      "task": "trail-directory",
+      "repetition": 3,
+      "passed": true,
+      "artifact_correct": true,
+      "failures": [],
+      "run_status": "succeeded",
+      "termination_reason": "Submitted committed artifacts",
+      "input_tokens": 10354,
+      "output_tokens": 572,
+      "unknown_usage_attempts": 0,
+      "duration_ms": 26177,
+      "budget": {
+        "compaction_percent": 55,
+        "max_output_tokens": 512,
+        "max_retries": 1,
+        "max_steps": 24,
+        "max_tokens": 48000,
+        "model": "qwen3.8:latest",
+        "provider": "ollama",
+        "time_limit_s": 180,
+        "timeout_s": 60
+      },
+      "prompt_hash": "a0ea1905bb3ac5b318ad861182c0963ad9004a61cafbe55d8b8dc32986cd212a",
+      "fixture_hash": "780c2a6e6582bbc99ad661b025ee1ca0e4a4df12620ac23ae2e5ecfe289337ef",
+      "fixture_version": "mock-v1",
+      "policy_hash": "2f4e27961437b5992b21e688b62acadf62ae0c844744da8073c73037d847e4f8",
+      "validator_version": "2",
+      "specification_hash": "4d38b8949377a0795b6ecf5c9c22cd629051ff43296451cf587ca7b51c333674",
+      "state_hash": "1b5bac0e700837708b179a8a8507901b964fbe8f837cb4616cc867afb1cd2cac",
+      "calls": [
+        {
+          "step": 1,
+          "kind": "generate",
+          "bytes": 3419,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 938,
+          "output_tokens": 59,
+          "elapsed_us": 1773708,
+          "status": "succeeded"
+        },
+        {
+          "step": 3,
+          "kind": "generate",
+          "bytes": 4069,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1282,
+          "output_tokens": 167,
+          "elapsed_us": 4153822,
+          "status": "succeeded"
+        },
+        {
+          "step": 5,
+          "kind": "compact",
+          "bytes": 4026,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1073,
+          "output_tokens": 4,
+          "elapsed_us": 2370765,
+          "status": "succeeded"
+        },
+        {
+          "step": 6,
+          "kind": "generate",
+          "bytes": 4448,
+          "raw_equivalent_bytes": 4717,
+          "input_tokens": 1471,
+          "output_tokens": 167,
+          "elapsed_us": 4638792,
+          "status": "succeeded"
+        },
+        {
+          "step": 8,
+          "kind": "compact",
+          "bytes": 4086,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1141,
+          "output_tokens": 4,
+          "elapsed_us": 2450606,
+          "status": "succeeded"
+        },
+        {
+          "step": 9,
+          "kind": "generate",
+          "bytes": 4822,
+          "raw_equivalent_bytes": 5365,
+          "input_tokens": 1644,
+          "output_tokens": 162,
+          "elapsed_us": 4882818,
+          "status": "succeeded"
+        },
+        {
+          "step": 11,
+          "kind": "compact",
+          "bytes": 4434,
+          "raw_equivalent_bytes": null,
+          "input_tokens": 1246,
+          "output_tokens": 4,
+          "elapsed_us": 2454260,
+          "status": "succeeded"
+        },
+        {
+          "step": 12,
+          "kind": "generate",
+          "bytes": 5502,
+          "raw_equivalent_bytes": 6318,
+          "input_tokens": 1559,
+          "output_tokens": 5,
+          "elapsed_us": 3033424,
+          "status": "succeeded"
+        }
+      ],
+      "verified_memories": [
+        {
+          "source_step": 2,
+          "summary_step": 5,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 4,
+          "summary_step": 8,
+          "tool": "write_file"
+        },
+        {
+          "source_step": 7,
+          "summary_step": 11,
+          "tool": "write_file"
+        }
+      ],
+      "replayed_events": 28,
+      "context_exhausted": false,
+      "steps": 12,
+      "charged_tokens": 10926
+    }
+  ]
+}

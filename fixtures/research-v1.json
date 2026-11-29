@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "hop": {
+        "url": "https://en.wikipedia.org/w/api.php",
+        "params": {
+          "action": "query",
+          "format": "json",
+          "list": "search",
+          "srsearch": "research ledger",
+          "srlimit": "1",
+          "srprop": ""
+        },
+        "types": [
+          "application/json"
+        ]
+      },
+      "media": "application/json",
+      "body": "{\"query\":{\"search\":[{\"title\":\"Synthetic research ledger\"}]}}",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://api.github.com/search/repositories",
+        "params": {
+          "q": "research ledger",
+          "per_page": "1"
+        },
+        "types": [
+          "application/json"
+        ]
+      },
+      "media": "application/json",
+      "body": "{\"items\":[{\"full_name\":\"fixture/research-ledger\",\"description\":\"Synthetic ledger for a frozen evaluation.\"}]}",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://export.arxiv.org/api/query",
+        "params": {
+          "search_query": "all:research ledger",
+          "max_results": "1"
+        },
+        "types": [
+          "application/atom+xml"
+        ]
+      },
+      "media": "application/atom+xml",
+      "body": "<feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><id>http://arxiv.org/abs/0000.00000</id><title>Synthetic research ledger</title><summary>The fixture records three observations.</summary></entry></feed>",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "hop": {
+        "url": "https://en.wikipedia.org/wiki/Synthetic_research_ledger",
+        "params": {},
+        "types": [
+          "text/plain",
+          "text/html"
+        ]
+      },
+      "media": "text/plain",
+      "body": "Synthetic evidence. The research ledger records three observations.",
+      "retrieved_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
