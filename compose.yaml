@@ -1,0 +1,21 @@
+services:
+  harness:
+    image: long-horizon-agent-harness:local
+    build: .
+    pull_policy: never
+    init: true
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m
+    environment:
+      HARNESS_CONTAINER_MODE: offline
+      HARNESS_PROVIDER: ollama
+      HARNESS_MODEL: "qwen3.8:latest"
+    volumes:
+      - runs:/runs
+
+volumes:
+  runs:

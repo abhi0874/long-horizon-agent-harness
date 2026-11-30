@@ -127,7 +127,7 @@ class NaiveLoop(Engine):
             raise ToolFailure("Sensitive context")
         hold = (
             WINDOW + request.max_output_tokens
-            if self.config.provider == "ollama"
+            if self.config.provider != "mock"
             else bound
         )
         return (

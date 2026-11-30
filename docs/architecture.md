@@ -20,7 +20,12 @@ flowchart LR
   T --> D[Docker sandbox]
   T --> A[Artifact store]
   F --> W[Allowed public origins]
-  M --> O[Loopback Ollama or scripted mock]
+  M --> L[Ordered local routes]
+  L --> N[Native chat]
+  L --> H[Compatible chat]
+  N --> O[Same pinned Ollama model]
+  H --> O
+  M --> K[Scripted provider]
   V[Evaluation] --> E
   C --> Q[Isolated replay]
   Q --> S
@@ -59,6 +64,12 @@ Rejected approaches include dropping old messages indiscriminately and generatin
 | Inspection | The trace CLI renders a committed SQLite snapshot as escaped, self-contained HTML outside the run. The export shows recorded values and can contain sensitive project material. Independent grading and replay remain separate operations. [Trace viewer](trace-viewer.md) |
 
 The same intent, settlement and ownership boundaries apply to these controls. Optional compaction, delegation and stuck detection are selected before submission. See the [operator commands](../README.md#milestone-2-controls) and [Milestone 2 acceptance evidence](milestone-2-checkpoint.md).
+
+## Milestone 3 deployment and routing
+
+In a live run the engine reserves each inference separately. An eligible settled failure can move to the second configured local route with the same frozen request if the remaining budget and deadline admit it. A crash with unknown routed usage consumes the hold and pauses. A shared server outage can affect both paths. The Gemini adapter has deterministic HTTP fixture coverage. Live external dispatch is blocked. [Routing policy](provider-adapters.md) · [Combined failure tests](failure-injection-results.md)
+
+The default Compose application reads and manages private runs offline. The Desktop override reaches the local model through the host gateway and permits workspace-only tools. Research and isolated code execution use the host CLI. The application container runs without the Docker socket. [Deployment boundaries](operations.md)
 
 ## Evaluation contract
 

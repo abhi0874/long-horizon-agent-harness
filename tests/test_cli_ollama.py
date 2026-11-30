@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from long_horizon_agent_harness.cli import app, opened
-from long_horizon_agent_harness.ollama import MODEL, MODEL_DIGEST, Ollama
+from long_horizon_agent_harness.ollama import MODEL, MODEL_DIGEST, Ollama, _local
 from long_horizon_agent_harness.providers import (
     ErrorKind,
     Message,
@@ -194,3 +195,63 @@ def test_digest_check_shares_generation_deadline() -> None:
             Ollama().generate(request)
         assert exc.value.kind == ErrorKind.TIMEOUT
         network.assert_awaited_once_with("/api/tags", None, 0.1)
+
+
+@pytest.mark.parametrize(
+    ("mode", "base"),
+    [
+        (None, "http://127.0.0.1:11439"),
+        ("desktop", "http://host.docker.internal:11439"),
+    ],
+)
+def test_local_transport_endpoints(
+    mode: str | None, base: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if mode:
+        monkeypatch.setenv("HARNESS_CONTAINER_MODE", mode)
+    else:
+        monkeypatch.delenv("HARNESS_CONTAINER_MODE", raising=False)
+    with patch("httpx.AsyncClient", side_effect=OSError("synthetic")) as client:
+        with pytest.raises(OSError):
+            asyncio.run(_local("/api/tags", None, 1))
+    assert client.call_args.kwargs["base_url"] == base
+    assert client.call_args.kwargs["trust_env"] is False
+    assert client.call_args.kwargs["follow_redirects"] is False
+
+
+@pytest.mark.parametrize("mode", ["offline", "https://example.invalid"])
+def test_container_transport_fails_closed(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HARNESS_CONTAINER_MODE", mode)
+    with (
+        patch("httpx.AsyncClient", side_effect=AssertionError),
+        pytest.raises(ProviderError),
+    ):
+        asyncio.run(_local("/api/tags", None, 1))
+
+
+@pytest.mark.parametrize("tool", ["run_shell", "fetch_url", "search_github"])
+def test_container_rejects_non_workspace_tools_before_submission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("HARNESS_CONTAINER_MODE", "desktop")
+    run = CliRunner().invoke(
+        app,
+        [
+            "submit",
+            "run",
+            "task",
+            "out",
+            "0" * 64,
+            "--allow",
+            tool,
+            "--fetch-prefix",
+            "https://example.org/",
+        ],
+    )
+    assert (
+        run.exit_code == 2 and "requires local Ollama and workspace tools" in run.output
+    )
+    assert not (tmp_path / "run").exists()

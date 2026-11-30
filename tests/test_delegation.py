@@ -12,6 +12,7 @@ from test_memory import CORPUS, URL, offline
 
 from long_horizon_agent_harness.config import RunConfig
 from long_horizon_agent_harness.engine import Clock, Engine
+from long_horizon_agent_harness.ollama import MODEL_DIGEST
 from long_horizon_agent_harness.providers import ErrorKind, ProviderResponse
 from long_horizon_agent_harness.repository import Repository
 from long_horizon_agent_harness.research import Research
@@ -65,6 +66,9 @@ def session(
                     compaction_percent=1 if compact else None,
                 ),
                 Metadata(
+                    model_digest=MODEL_DIGEST
+                    if config and config.fallback_order
+                    else None,
                     allowed_tools=("write_file", "fetch_url", "read_file"),
                     fetch_scope=(URL,),
                     approval_tools=("fetch_url",) if approve else (),

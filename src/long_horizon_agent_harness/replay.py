@@ -178,6 +178,19 @@ class RecordedRegistry(Registry):
 
 
 class ReplayEngine(Engine):
+    def _verify_bytes(self, artifact: Artifact) -> None:
+        assert isinstance(self.repo, CheckedStore)
+        kind, value = self.repo.tape.item(len(self.repo.inputs))
+        if kind == "artifact_read_error" and value == artifact.digest:
+            self.repo.record(kind, value)
+            raise ToolFailure("Artifact verification unavailable")
+        super()._verify_bytes(artifact)
+
+    def _dispatch_model(
+        self, req: ProviderRequest, route: str | None
+    ) -> ProviderResponse:
+        return self.provider.generate(req)
+
     def _cleanup(self) -> int:
         assert isinstance(self.repo, CheckedStore)
         while True:

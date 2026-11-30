@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!LICENSE
+!src/
+!src/long_horizon_agent_harness/
+!src/long_horizon_agent_harness/**/*.py

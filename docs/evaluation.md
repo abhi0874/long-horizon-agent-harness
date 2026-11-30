@@ -36,3 +36,11 @@ On November 28, 2026, the original four-task mock suite passed twice. Its report
 Both arms passed all 16 tasks twice, for 64 offline mock successes. All 32 task/arm pairs matched on every per-trial field except duration and repetition number. The 64 completed JSONL entries matched the aggregate results. The private outputs are `.runs/step12-mock.json` and `.runs/step12-trials.jsonl`. Git reported an unborn checkout and a null commit.
 
 The locked checks passed with 229 routine tests, 84% branch-inclusive package coverage and 12 Docker integrations. Negative cases included absent receipts, fabricated citations, contradictory calculations, wrong code, invalid syntax, missing content and false completion. A separate test retained artifact credit for an exhausted run in both arms. Canary tests covered the aggregate and incremental log. Gitleaks scanned 69 candidate files and reported zero leaks. Step 11 real-model acceptance remains one of three categories.
+
+## Final experiment record
+
+| Question | Observed end-to-end result | Interpretation |
+| --- | --- | --- |
+| Harness versus naive iterative loop | Original cohort 0/18 per arm. After failure-driven tuning and separate pilots, the retest yielded 18/18 harness and 9/18 naive. | Six selected tasks on one local model. The original failures and two unreplayable development successes remain in the record. [Cohorts](experiment-results.md) |
+| Compaction on versus off | Both arms passed 9/9. Comparable memory-bearing requests shrank 5.8%, while total reported tokens rose 23.2%. | No observed completion advantage on the three selected tasks. [Ablation](context-ablation-results.md) |
+| Local Ollama transport | Native and compatible each passed 9/9. Both charged 45 steps. Reported tokens were 31,555 and 31,527 respectively. | One server, one model, three tasks. Duration includes grading. [Measurements](provider-evaluation-results.md) |

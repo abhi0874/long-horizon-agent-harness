@@ -16,7 +16,7 @@ from typing import Literal, TextIO
 from .. import __version__
 from ..engine import SUBMISSION_POLICY, WINDOW, Clock, Engine, Submission, wall_us
 from ..fetch import FetchError
-from ..ollama import MODEL, MODEL_DIGEST, Ollama
+from ..ollama import MODEL, MODEL_DIGEST, NativeOllama, Ollama
 from ..providers import FixtureError, ProviderRequest, ProviderResponse
 from ..repository import Repository
 from ..research import Corpus, Research
@@ -132,8 +132,13 @@ def trial(
     mode: Literal["mock", "ollama"] = "mock",
     archive: Path | None = None,
     compaction_percent: int | None = None,
+    local_path: Literal["native", "compatible"] = "compatible",
 ) -> Result:
     start = time.monotonic_ns()
+    if local_path not in {"native", "compatible"} or (
+        local_path == "native" and mode != "ollama"
+    ):
+        raise ValueError("Invalid local evaluation path")
     public = spec.public
     fixture = spec.fixture
     budget = (
@@ -242,7 +247,10 @@ def trial(
                     else:
                         engine = NaiveLoop if arm == "naive" else Engine
                         run = engine(
-                            repo, registry, Ollama(), allow_submission=True
+                            repo,
+                            registry,
+                            NativeOllama() if local_path == "native" else Ollama(),
+                            allow_submission=True,
                         ).start()
                     failures = validate(spec, repo, work, sandbox)
                     artifact_correct = not failures

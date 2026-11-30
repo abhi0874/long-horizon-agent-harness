@@ -28,10 +28,11 @@ def _private_key(key: str) -> bool:
 class Credentials:
     gemini_api_key: SecretStr | None = field(default=None, repr=False)
 
+    openai_api_key: SecretStr | None = field(default=None, repr=False)
+
     def scrub_text(self, text: str) -> str:
-        if self.gemini_api_key is not None:
-            value = self.gemini_api_key.get_secret_value()
-            if value:
+        for secret in (self.gemini_api_key, self.openai_api_key):
+            if secret and (value := secret.get_secret_value()):
                 text = text.replace(value, _MASK)
         return _MASK if _HEADER.search(text) else text
 
@@ -65,7 +66,15 @@ class Credentials:
 
 
 # Both sinks admit only these event fields. Unknown objects never get stringified.
-_RECORD_FIELDS = ("provider", "model", "finish_reason", "usage", "error", "observation")
+_RECORD_FIELDS = (
+    "next_provider",
+    "provider",
+    "model",
+    "finish_reason",
+    "usage",
+    "error",
+    "observation",
+)
 
 
 def trace_record(

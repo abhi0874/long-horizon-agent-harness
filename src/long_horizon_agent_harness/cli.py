@@ -10,7 +10,8 @@ from typing import Annotated
 
 import typer
 
-from .config import RunConfig, load_config
+from .adapters import HTTPProvider
+from .config import RunConfig, container_mode, load_config
 from .engine import POLICY, Engine, Target, wall_us
 from .ollama import MODEL, MODEL_DIGEST, Ollama
 from .ownership import Owner
@@ -49,6 +50,14 @@ def opened(
         os.close(fd)
 
 
+def check_container_policy(provider: str, allowed: set[str] | frozenset[str]) -> None:
+    if container_mode() is not None and (
+        provider != "ollama"
+        or not allowed <= {"write_file", "edit_file", "read_file", "list_directory"}
+    ):
+        raise Conflict("Container operation requires local Ollama and workspace tools")
+
+
 @app.command()
 def submit(
     directory: Path,
@@ -67,10 +76,10 @@ def submit(
 ) -> None:
     """Create a new private run with an operator-defined exact artifact validator."""
     config, creds = load_config()
-    if config.provider != "ollama" or config.model != MODEL:
-        raise typer.BadParameter(
-            "Select HARNESS_PROVIDER=ollama for local CLI execution"
-        )
+    if config.provider == "mock" or (
+        config.provider == "ollama" and config.model != MODEL
+    ):
+        raise typer.BadParameter("Select a supported execution provider and model")
     target = Target(path=path, sha256=sha256)
     parts(path)
     allowed = sorted(set(allow or ["write_file"]))
@@ -81,6 +90,10 @@ def submit(
         or ("fetch_url" in allowed and not fetch_prefix)
     ):
         raise typer.BadParameter("Invalid tool policy")
+    try:
+        check_container_policy(config.provider, set(allowed))
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
     if creds.scrub_text(goal) != goal or creds.scrub_text(path) != path:
         raise typer.BadParameter("Sensitive task")
     targets = []
@@ -114,7 +127,9 @@ def submit(
     directory.mkdir(mode=0o700)
     (directory / "blobs").mkdir(mode=0o700)
     metadata = Metadata.for_checkout(
-        Path.cwd(), model_digest=MODEL_DIGEST, prompt_template_hash=digest(POLICY)
+        Path.cwd(),
+        model_digest=MODEL_DIGEST if config.provider == "ollama" else None,
+        prompt_template_hash=digest(POLICY),
     ).model_copy(
         update={
             "delegations": tuple(jobs),
@@ -193,13 +208,29 @@ def drive(
         run = repo.run()
         if not recovering and approval is None and run.status != RunStatus.READY:
             raise Conflict("Execution requires a fresh ready run")
-        if (
-            run.config.get("provider") != "ollama"
-            or run.metadata.model_digest != MODEL_DIGEST
-            or RunConfig.model_validate(run.config).model != MODEL
-        ):
-            raise Conflict("Unsupported run model")
+        frozen = RunConfig.model_validate(run.config)
         allowed = frozenset(run.metadata.allowed_tools)
+        check_container_policy(frozen.provider, allowed)
+        if container_mode() == "offline":
+            raise Conflict("Execution requires the local Ollama Compose override")
+        provider: LocalProvider | HTTPProvider
+        if frozen.provider in {"gemini", "openai_compatible"}:
+            selected, _ = load_config()
+            if (selected.provider, selected.endpoint, selected.model) != (
+                frozen.provider,
+                frozen.endpoint,
+                frozen.model,
+            ):
+                raise Conflict("Provider selection differs from submission")
+            provider = HTTPProvider(frozen, creds)
+        elif (
+            frozen.provider == "ollama"
+            and run.metadata.model_digest == MODEL_DIGEST
+            and frozen.model == MODEL
+        ):
+            provider = LocalProvider()
+        else:
+            raise Conflict("Unsupported run model")
         workspace = Workspace(directory / "blobs")
         stack.callback(workspace.close)
         sandbox = (
@@ -215,7 +246,7 @@ def drive(
             sandbox,
             Research(creds, run.metadata.fetch_scope),
         )
-        engine = Engine(repo, registry, LocalProvider())
+        engine = Engine(repo, registry, provider)
         if recovering:
             engine.resume()
         elif approval is None:

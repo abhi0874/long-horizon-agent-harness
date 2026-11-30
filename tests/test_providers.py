@@ -44,7 +44,7 @@ def request(text: str = "Check the fixture") -> ProviderRequest:
 def test_config_precedence(tmp_path: Path) -> None:
     file = tmp_path / ".env"
     config, credentials = load_config(file, environ={})
-    assert config == RunConfig()
+    assert config == RunConfig(provider="ollama", model="qwen3.8:latest")
     assert credentials.gemini_api_key is None
     file.write_text(
         "HARNESS_PROVIDER=ollama\nHARNESS_MAX_RETRIES=2\nHARNESS_MAX_STEPS=20\n"

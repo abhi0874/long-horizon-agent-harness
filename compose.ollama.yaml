@@ -1,0 +1,6 @@
+# Opt in to Docker Desktop's local host gateway.
+services:
+  harness:
+    network_mode: bridge
+    environment:
+      HARNESS_CONTAINER_MODE: desktop

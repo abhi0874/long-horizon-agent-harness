@@ -784,6 +784,17 @@ class Repository:
                 ordinal=ordinal,
                 spec=spec.model_dump(mode="json"),
             )
+            if spec.kind == "model" and isinstance(
+                order := run.config.get("fallback_order"), str
+            ):
+                start = spec.arguments.get("route_start")
+                if (
+                    type(start) is not int
+                    or start < 0
+                    or start + ordinal > len(order.split(","))
+                ):
+                    raise Conflict("Invalid provider route ordinal")
+                event["provider_route"] = order.split(",")[start + ordinal - 1]
             admitted = self.attempt(key)
         # Only a successfully returned commit grants this process one dispatch.
         self._fresh_tool = (os.getpid(), key) if spec.kind == "tool" else None

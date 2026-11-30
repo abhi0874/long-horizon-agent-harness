@@ -110,6 +110,7 @@ class ProviderResponse(Contract):
 
 
 class ErrorKind(StrEnum):
+    UNSUPPORTED = "unsupported_capability"
     TIMEOUT = "timeout"
     RATE_LIMIT = "rate_limit"
     AUTHENTICATION = "authentication"

@@ -7,9 +7,10 @@ from typing import Annotated, Literal
 
 from pydantic import Field, JsonValue, TypeAdapter, ValidationError
 
+from .adapters import HTTPProvider
 from .config import RunConfig
 from .memory import SUMMARY_POLICY, Classification, Memory, classify, source_for
-from .ollama import MODEL, MODEL_DIGEST, Ollama, unique_json
+from .ollama import MODEL, MODEL_DIGEST, NativeOllama, Ollama, unique_json
 from .providers import (
     ErrorKind,
     Message,
@@ -145,15 +146,16 @@ class Engine:
         self.allow_submission = allow_submission
         run = repo.run()
         self.config = RunConfig.model_validate(run.config)
-        if self.config.provider == "gemini" or (
-            isinstance(provider, Ollama)
-            and (
-                self.config.provider != "ollama"
-                or self.config.model != MODEL
-                or run.metadata.model_digest != MODEL_DIGEST
-            )
+        if isinstance(provider, Ollama) and (
+            self.config.provider != "ollama"
+            or self.config.model != MODEL
+            or run.metadata.model_digest != MODEL_DIGEST
         ):
             raise Conflict("Unsupported provider or model metadata")
+        if isinstance(provider, HTTPProvider) and provider.config != self.config:
+            raise Conflict("Adapter differs from committed configuration")
+        if self.config.fallback_order and run.metadata.model_digest != MODEL_DIGEST:
+            raise Conflict("Fallback requires qualified model metadata")
         jobs = self.jobs = run.metadata.delegations
         if len({j.name for j in jobs}) != len(jobs) or any(
             not set(j.permitted_tools) <= set(run.metadata.allowed_tools) for j in jobs
@@ -494,7 +496,7 @@ class Engine:
         # Reserve the entire dedicated server input window for real inference.
         hold = (
             WINDOW + mandatory.max_output_tokens
-            if self.config.provider == "ollama"
+            if self.config.provider != "mock"
             else bound
         )
         return (
@@ -508,7 +510,7 @@ class Engine:
                 "output_cap": mandatory.max_output_tokens,
                 "request_deadline": deadline,
                 "counting": "whole_input_window"
-                if self.config.provider == "ollama"
+                if self.config.provider != "mock"
                 else "serialized_bytes_plus_1024",
             },
         )
@@ -568,7 +570,7 @@ class Engine:
             "output_cap": req.max_output_tokens,
             "request_deadline": deadline,
             "counting": "whole_input_window"
-            if self.config.provider == "ollama"
+            if self.config.provider != "mock"
             else "serialized_bytes_plus_1024",
             "context_bound": bound,
             "prior_input_tokens": latest_usage,
@@ -632,9 +634,7 @@ class Engine:
         if self.registry.credentials.redact(public) != public:
             raise ContextFull("sensitive evidence requires operator review")
         hold = (
-            WINDOW + req.max_output_tokens
-            if self.config.provider == "ollama"
-            else bound
+            WINDOW + req.max_output_tokens if self.config.provider != "mock" else bound
         )
         return req, hold, description
 
@@ -642,6 +642,15 @@ class Engine:
         self, req: ProviderRequest, hold: int, description: dict[str, JsonValue]
     ) -> ProviderResponse | None:
         run = self.repo.run()
+        if self.config.fallback_order:
+            # The latest admitted model attempt fixes the minimum route for this run.
+            start = 0
+            for prior in reversed(self.repo.attempts()):
+                if prior.reserved:
+                    args = self.repo.operation(prior.operation_id).arguments
+                    start = int(str(args["route_start"])) + prior.ordinal - 1
+                    break
+            description["route_start"] = start
         spec = Operation(
             task_id=self._active().id,
             proposal_seq=run.revision,
@@ -658,16 +667,43 @@ class Engine:
         )
         return self._generate(spec, req, hold, 0)
 
+    def _dispatch_model(
+        self, req: ProviderRequest, route: str | None
+    ) -> ProviderResponse:
+        if route is None:
+            return self.provider.generate(req)
+        if route == "native":
+            return NativeOllama().generate(req)
+        if route == "compatible":
+            return Ollama(strict_identity=True).generate(req)
+        raise Conflict("Unsupported provider route")
+
     def _generate(
         self, spec: Operation, req: ProviderRequest, hold: int, previous: int
     ) -> ProviderResponse | None:
         run = self.repo.run()
         compact = spec.name == "compact"
-        for ordinal in range(previous, self.config.max_retries + 1):
+        routes = (
+            self.config.fallback_order.split(",") if self.config.fallback_order else []
+        )
+        start = int(str(spec.arguments.get("route_start", 0)))
+        limit = (
+            min(len(routes) - start, self.config.max_retries + 1)
+            if routes
+            else self.config.max_retries + 1
+        )
+        for ordinal in range(previous, limit):
+            route = routes[start + ordinal] if routes else None
             if not self._child_admits(hold):
                 return None
+            admitted_at = self.now()
+            if route and (admitted_at >= req.deadline_utc_us or self.clock.backwards):
+                self.stop(
+                    RunStatus.PAUSED, "provider route deadline or clock reconciliation"
+                )
+                return None
             a = self.repo.reserve(
-                self.repo.run().revision, spec, tokens=hold, now=self.now()
+                self.repo.run().revision, spec, tokens=hold, now=admitted_at
             )
             if not a:
                 return None
@@ -684,7 +720,7 @@ class Engine:
             try:
                 if now >= req.deadline_utc_us:
                     raise ProviderError(ErrorKind.TIMEOUT)
-                response = self.provider.generate(req)
+                response = self._dispatch_model(req, route)
                 raw_response = response.model_dump(mode="json")
                 if self.registry.credentials.redact(raw_response) != raw_response:
                     # Make the sanitized rejection the external input. No raw content
@@ -740,16 +776,37 @@ class Engine:
                     error_record["usage"] = usage.model_dump(mode="json")
                 self.repo.record("model_error", error_record)
                 ended = self.now()
+                error_fields: dict[str, JsonValue] = {"error": kind.value}
+                switch = (
+                    bool(routes)
+                    and ordinal + 1 < limit
+                    and isinstance(exc, ProviderError)
+                    and kind
+                    in (ErrorKind.TIMEOUT, ErrorKind.UNAVAILABLE, ErrorKind.RATE_LIMIT)
+                    and ended < req.deadline_utc_us
+                    and not self.clock.backwards
+                    and (
+                        not usage or (usage.output_tokens or 0) <= req.max_output_tokens
+                    )
+                    and "stuck_v1" not in spec.arguments
+                )
+                if switch:
+                    error_fields["next_provider"] = routes[start + ordinal + 1]
                 self.repo.settle(
                     self.repo.run().revision,
                     a.id,
                     Outcome.FAILED,
-                    fields={"error": kind.value},
+                    fields=error_fields,
                     now=ended,
                     usage=usage,
                 )
                 if self.repo.run().status != RunStatus.RUNNING:
                     return None
+                if switch:
+                    if self._stuck():
+                        self.stop(RunStatus.PAUSED, "stuck during provider fallback")
+                        return None
+                    continue
                 if compact:
                     self.stop(RunStatus.PAUSED, "compaction failed: " + kind.value)
                     return None
@@ -764,7 +821,8 @@ class Engine:
                 if kind in (ErrorKind.MALFORMED_RESPONSE, ErrorKind.REDACTED_DECISION):
                     raise InvalidProposal("Malformed model response") from None
                 if (
-                    "stuck_v1" not in spec.arguments
+                    not routes
+                    and "stuck_v1" not in spec.arguments
                     and ordinal < self.config.max_retries
                     and kind in (ErrorKind.RATE_LIMIT, ErrorKind.UNAVAILABLE)
                     and isinstance(exc, ProviderError)
@@ -888,6 +946,13 @@ class Engine:
             return Submission.model_validate_json(task.acceptance)
         return Target.model_validate_json(task.acceptance)
 
+    def _verify_bytes(self, artifact: Artifact) -> None:
+        try:
+            self.registry.workspace.read(artifact)
+        except (OSError, ToolFailure):
+            self.repo.record("artifact_read_error", artifact.digest)
+            raise ToolFailure("Artifact verification unavailable") from None
+
     def _verify(self, task: Task) -> str:
         target = self._target(task)
         artifacts = {a.path: a for a in self.repo.artifacts()}
@@ -900,7 +965,7 @@ class Engine:
                 raise PrematureSubmission(PREMATURE_GUIDANCE)
             raise ToolFailure("Artifact acceptance failed")
         for path in paths:
-            self.registry.workspace.read(artifacts[path])
+            self._verify_bytes(artifacts[path])
         if isinstance(target, Submission):
             return digest([(path, artifacts[path].digest) for path in paths])
         if artifacts[target.path].digest != target.sha256:
@@ -987,7 +1052,7 @@ class Engine:
                     and target.path == artifact.path
                     and target.sha256 == artifact.digest
                 ):
-                    self.registry.workspace.read(artifact)
+                    self._verify_bytes(artifact)
                     evidence = artifact.digest
         except (ToolFailure, OSError, ValueError):
             self.repo.settle(
@@ -1202,6 +1267,7 @@ class Engine:
         if (
             last.result != {"error": "interrupted intent"}
             or "stuck_v1" in spec.arguments
+            or (spec.kind == "model" and self.config.fallback_order is not None)
             or spec.retry == "never"
             or spec.name == "edit_file"
             or spec.requires_approval
@@ -1248,7 +1314,41 @@ class Engine:
             self._finish_if_ready()
         elif last is not None:
             spec = self.repo.operation(last.operation_id)
-            if last.status == Outcome.FAILED:
+            if (
+                last.status == Outcome.FAILED
+                and spec.kind == "model"
+                and self.config.fallback_order
+                and last.result
+                and last.result.get("next_provider")
+            ):
+                frozen = spec.arguments["frozen_request"]
+                req = ProviderRequest.model_validate_json(canonical(frozen))
+                if (
+                    spec.identifier(run.id) != last.operation_id
+                    or spec.manifest != run.manifest
+                    or spec.task_id != self._active().id
+                    or spec.policy_version != self._scope()
+                    or spec.retry != "safe"
+                    or digest(frozen) != spec.prompt_hash
+                    or self._stuck()
+                    or self.now() >= req.deadline_utc_us
+                    or self.clock.backwards
+                ):
+                    self.stop(RunStatus.PAUSED, "fallback preconditions require review")
+                else:
+                    try:
+                        response = self._generate(
+                            spec, req, last.reserved, last.ordinal
+                        )
+                        if response is not None:
+                            self._reflect(response)
+                    except (InvalidProposal, ValueError, OSError):
+                        self.stop(
+                            RunStatus.PAUSED, "recovered proposal requires review"
+                        )
+                if spec.name == "compact":
+                    return self._loop(str(spec.arguments.get("correction", "")))
+            elif last.status == Outcome.FAILED:
                 self.stop(RunStatus.PAUSED, "interrupted failure requires review")
             elif last.result and "delegation_v1" in last.result:
                 return self._loop()
