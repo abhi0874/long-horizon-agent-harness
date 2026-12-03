@@ -1,0 +1,44 @@
+name: Horizon frontend
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '26.5.0'
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: '0.11.26'
+          enable-cache: false
+      - run: uv python install && uv sync --locked --extra web
+        working-directory: .
+      - run: npm ci --no-audit --no-fund
+      - run: npm run contracts && git diff --exit-code -- lib/schema.d.ts
+      - run: npm run types && npm run lint && npm test && npm run build
+      - run: ./node_modules/.bin/playwright-core install --with-deps chromium firefox
+      - name: Run offline browser and accessibility suites
+        run: |
+          for browser in chromium firefox; do
+            export HORIZON_TEST_BROWSER="$browser"
+            npm run browser
+            npm run browser:composer
+            npm run browser:controls
+            npm run browser:inspection
+            npm run browser:settings
+          done

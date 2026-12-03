@@ -1,61 +1,27 @@
 """Local single-owner commands. Execute, safely resume or replay a private run."""
 
-import os
-import stat
-import uuid
 from collections.abc import Iterator
-from contextlib import ExitStack, closing, contextmanager, nullcontext
+from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from .adapters import HTTPProvider
-from .config import RunConfig, container_mode, load_config
-from .engine import POLICY, Engine, Target, wall_us
-from .ollama import MODEL, MODEL_DIGEST, Ollama
-from .ownership import Owner
+from .command_service import create_run, execution_engine, operator_stop
+from .command_service import opened as opened
+from .config import load_config
+from .engine import Target
+from .ollama import Ollama
 from .providers import ProviderError, ProviderRequest, ProviderResponse
-from .replay import operator_decision
 from .replay import replay as replay_run
 from .repository import Conflict, Repository
-from .research import Research
 from .safety import Credentials
-from .sandbox import Sandbox
-from .state import Delegation, Metadata, RunStatus, TaskSpec, canonical, digest
-from .tools import Registry
+from .state import Delegation, RunStatus, canonical
 from .trace import export as export_trace
-from .workspace import Workspace, parts
+from .workspace import Workspace
 
 app = typer.Typer(pretty_exceptions_enable=False, no_args_is_help=True)
-
-
-@contextmanager
-def opened(
-    directory: Path, credentials: Credentials, *, writer: bool
-) -> Iterator[Repository]:
-    fd = os.open(directory, os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        info = os.fstat(fd)
-        if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
-            raise ValueError("Run directory must be private")
-        owner = Owner(directory)
-        with owner.hold() if writer else nullcontext():
-            repo = Repository(
-                directory / "state.db", credentials, readonly=not writer, owner=owner
-            )
-            with closing(repo):
-                yield repo
-    finally:
-        os.close(fd)
-
-
-def check_container_policy(provider: str, allowed: set[str] | frozenset[str]) -> None:
-    if container_mode() is not None and (
-        provider != "ollama"
-        or not allowed <= {"write_file", "edit_file", "read_file", "list_directory"}
-    ):
-        raise Conflict("Container operation requires local Ollama and workspace tools")
 
 
 @app.command()
@@ -76,81 +42,35 @@ def submit(
 ) -> None:
     """Create a new private run with an operator-defined exact artifact validator."""
     config, creds = load_config()
-    if config.provider == "mock" or (
-        config.provider == "ollama" and config.model != MODEL
-    ):
-        raise typer.BadParameter("Select a supported execution provider and model")
-    target = Target(path=path, sha256=sha256)
-    parts(path)
-    allowed = sorted(set(allow or ["write_file"]))
-    approval = sorted(set(require_approval or []))
-    if (
-        not set(allowed) <= Registry.specs.keys()
-        or not set(approval) <= set(allowed)
-        or ("fetch_url" in allowed and not fetch_prefix)
-    ):
-        raise typer.BadParameter("Invalid tool policy")
+    jobs = []
     try:
-        check_container_policy(config.provider, set(allowed))
-    except ValueError as exc:
-        raise typer.BadParameter(str(exc)) from None
-    if creds.scrub_text(goal) != goal or creds.scrub_text(path) != path:
-        raise typer.BadParameter("Sensitive task")
-    targets = []
-    for entry in subtask or []:
-        child, _, checksum = entry.partition("=")
-        parts(child)
-        targets.append(Target(path=child, sha256=checksum).model_dump_json())
-    scope = tuple(fetch_prefix or ())
-    Research(creds, scope)
-    if creds.redact(targets + list(scope)) != targets + list(scope):
-        raise typer.BadParameter("Sensitive policy")
-    jobs: list[Delegation] = []
-    for file in delegation or ():
-        try:
+        for file in delegation or ():
             with file.open("rb") as stream:
                 payload = stream.read(65537)
             if len(payload) > 65536:
                 raise ValueError
-            job = Delegation.model_validate_json(payload)
-            public = job.model_dump(mode="json")
-            if (
-                creds.redact(public) != public
-                or not set(job.permitted_tools) <= set(allowed)
-                or any(j.name == job.name for j in jobs)
-                or len(jobs) >= 16
-            ):
-                raise ValueError
-            jobs.append(job)
-        except (OSError, ValueError):
-            raise typer.BadParameter("Invalid delegation contract") from None
-    directory.mkdir(mode=0o700)
-    (directory / "blobs").mkdir(mode=0o700)
-    metadata = Metadata.for_checkout(
-        Path.cwd(),
-        model_digest=MODEL_DIGEST if config.provider == "ollama" else None,
-        prompt_template_hash=digest(POLICY),
-    ).model_copy(
-        update={
-            "delegations": tuple(jobs),
-            "allowed_tools": tuple(allowed),
-            "approval_tools": tuple(approval),
-            "subtask_targets": tuple(targets),
-            "fetch_scope": scope,
-        }
-    )
-    with opened(directory, creds, writer=True) as repo:
-        repo.create(
-            uuid.uuid4().hex,
-            goal,
-            TaskSpec(
-                id="deliver", description=goal, acceptance=target.model_dump_json()
-            ),
+            jobs.append(Delegation.model_validate_json(payload))
+        targets = []
+        for entry in subtask or ():
+            child, _, checksum = entry.partition("=")
+            targets.append(Target(path=child, sha256=checksum))
+        create_run(
+            directory,
             config,
-            metadata,
-            now=wall_us(),
+            creds,
+            goal,
+            Target(path=path, sha256=sha256),
+            allow or ["write_file"],
+            require_approval or [],
+            targets,
+            fetch_prefix or [],
+            jobs,
         )
-        typer.echo("ready")
+    except Conflict as exc:
+        raise typer.BadParameter(str(exc)) from None
+    except (ValueError, OSError):
+        raise typer.BadParameter("Invalid submission or private directory") from None
+    typer.echo("ready")
 
 
 def report(repo: Repository) -> None:
@@ -205,48 +125,16 @@ def drive(
     directory: Path, approval: str | None = None, *, recovering: bool = False
 ) -> None:
     with session(directory) as (repo, creds), ExitStack() as stack:
-        run = repo.run()
-        if not recovering and approval is None and run.status != RunStatus.READY:
-            raise Conflict("Execution requires a fresh ready run")
-        frozen = RunConfig.model_validate(run.config)
-        allowed = frozenset(run.metadata.allowed_tools)
-        check_container_policy(frozen.provider, allowed)
-        if container_mode() == "offline":
-            raise Conflict("Execution requires the local Ollama Compose override")
-        provider: LocalProvider | HTTPProvider
-        if frozen.provider in {"gemini", "openai_compatible"}:
-            selected, _ = load_config()
-            if (selected.provider, selected.endpoint, selected.model) != (
-                frozen.provider,
-                frozen.endpoint,
-                frozen.model,
-            ):
-                raise Conflict("Provider selection differs from submission")
-            provider = HTTPProvider(frozen, creds)
-        elif (
-            frozen.provider == "ollama"
-            and run.metadata.model_digest == MODEL_DIGEST
-            and frozen.model == MODEL
-        ):
-            provider = LocalProvider()
-        else:
-            raise Conflict("Unsupported run model")
-        workspace = Workspace(directory / "blobs")
-        stack.callback(workspace.close)
-        sandbox = (
-            Sandbox(Path.home() / ".docker/run/docker.sock", creds)
-            if allowed & {"run_python", "run_shell", "run_tests"}
-            else None
-        )
-        registry = Registry(
+        workspace = stack.enter_context(closing(Workspace(directory / "blobs")))
+        engine = execution_engine(
             repo,
-            workspace,
             creds,
-            allowed,
-            sandbox,
-            Research(creds, run.metadata.fetch_scope),
+            workspace,
+            LocalProvider(),
+            http_provider=HTTPProvider,
+            recovering=recovering,
+            approval=approval,
         )
-        engine = Engine(repo, registry, provider)
         if recovering:
             engine.resume()
         elif approval is None:
@@ -303,9 +191,7 @@ def status(directory: Path) -> None:
 @app.command()
 def cancel(directory: Path) -> None:
     with session(directory) as (repo, _):
-        now = wall_us()
-        repo.record("session", {"command": "cancel", "approval": "", "now": now})
-        operator_decision(repo, "cancel", "", now)
+        operator_stop(repo, "cancel", "")
         report(repo)
 
 
@@ -318,7 +204,5 @@ def approve(directory: Path, approval_id: str) -> None:
 @app.command()
 def deny(directory: Path, approval_id: str) -> None:
     with session(directory) as (repo, _):
-        now = wall_us()
-        repo.record("session", {"command": "deny", "approval": approval_id, "now": now})
-        operator_decision(repo, "deny", approval_id, now)
+        operator_stop(repo, "deny", approval_id)
         report(repo)

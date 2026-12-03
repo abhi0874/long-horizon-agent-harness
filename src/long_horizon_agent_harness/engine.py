@@ -138,6 +138,7 @@ class Engine:
         window: int = WINDOW,
         allow_submission: bool = False,
     ) -> None:
+        self.before_admission: Callable[[], None] | None = None
         self.repo = repo
         self.registry = registry
         self.provider = provider
@@ -693,6 +694,8 @@ class Engine:
             else self.config.max_retries + 1
         )
         for ordinal in range(previous, limit):
+            if self.before_admission:
+                self.before_admission()
             route = routes[start + ordinal] if routes else None
             if not self._child_admits(hold):
                 return None
@@ -999,6 +1002,8 @@ class Engine:
         )
 
     def _tool(self, spec: Operation) -> None:
+        if self.before_admission:
+            self.before_admission()
         if (
             self._policy(spec.name, spec.arguments) != spec.requires_approval
             or spec.policy_version != self._scope()

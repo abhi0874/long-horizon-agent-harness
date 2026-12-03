@@ -1,13 +1,19 @@
 # Long-Horizon Agent Harness
 
-A private, local-first Python CLI for durable model and tool workflows. Milestone 1 supports cited research reports, small tested Python projects, structured documents and static websites. Milestone 2 adds source-linked memory, sequential delegation, approval hardening, stuck detection and offline trace inspection. Milestone 3 adds two qualified local Ollama paths, bounded free-only fallback, failure-injection evidence and a containerized CLI. [Final V3 checkpoint](docs/milestone-3-checkpoint.md) The scripted provider powers offline regression tests.
+A local-first Python harness for durable model and tool workflows, with the Horizon web interface for a single operator. This is a production-minded local project. Milestone 1 supports cited research reports, small tested Python projects, structured documents and static websites. Milestone 2 adds source-linked memory, sequential delegation, approval hardening, stuck detection and offline trace inspection. Milestone 3 adds two qualified local Ollama paths, bounded free-only fallback, failure-injection evidence and a containerized CLI. [Final V3 checkpoint](docs/milestone-3-checkpoint.md) The scripted provider powers offline regression tests.
 
 The harness keeps a persistent task list, charges model and tool attempts before dispatch, and records approvals, results and artifact hashes in SQLite. It can reconcile an interrupted run and replay recorded decisions offline. The standalone CLI validates operator-supplied artifact hashes. The benchmark independently grades report evidence, code behavior, document structure and static site assets.
+
+Milestone 4 adds Horizon’s overview, task composer and live workspace with committed events and budgets. It also includes approval decisions, cancellation, recovery, searchable run history, manifest-bound artifacts, source-linked memory, offline replay, trace export and settings. The browser uses an authenticated API bound to the host’s loopback address. The final local workflows and the history, palette, mobile inspection and control-size acceptance checks passed on the qualified host. [Frontend guide](docs/frontend.md) · [Milestone 4 checkpoint](docs/milestone-4-checkpoint.md)
 
 ```mermaid
 flowchart LR
     U[Local operator] --> C[Typer CLI]
+    U --> H[Horizon browser UI]
+    H --> W[Authenticated loopback API]
     C --> E[Execution engine]
+    W --> E
+    W --> S
     E --> G[Charged model intent]
     G --> N[Native Ollama]
     G --> O[OpenAI-compatible Ollama]
@@ -39,7 +45,22 @@ uv lock --check
 uv run --locked harness --help
 ```
 
-## Run locally
+## Run Horizon locally
+
+From the repository root, install the optional web extra and build the static frontend. The verified host used Node 26.5.0 and Python 3.12.13.
+
+```sh
+uv sync --locked --extra web
+(cd frontend && npm ci && npm run build)
+uv run --locked --extra web python -m long_horizon_agent_harness.web \
+  --root .runs/horizon --ui frontend/out --port 8765
+```
+
+Open the one-time link printed by the launcher. Use **New run** to set a task, permitted tools, and an expected artifact digest. Review and create the run, then choose **Start execution**. Run history links to artifacts and replay. **Settings → End local session** revokes access. For live execution, start the qualified local Ollama server below. [Frontend setup and verification](docs/frontend.md) · [Backend setup](docs/web-backend.md) · [API contracts](docs/api-contracts.md)
+
+![Horizon overview with synthetic run metrics, activity and provider health](docs/images/dashboard/overview-1440.png)
+
+## Run the CLI locally
 
 Start the dedicated server in a separate terminal. For the demonstration, the model must already be cached.
 
@@ -105,6 +126,7 @@ In the separate adapter comparison, each Ollama path passed 9/9 live trials on t
 The compaction ablation yielded 9/9 successes per setting. Memory-bearing requests shrank 5.8% against their raw-receipt equivalents. Classification raised total token use 23.2%, and neither setting exhausted context. [Ablation results](docs/context-ablation-results.md)
 
 ```sh
+uv sync --locked --extra web
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy src tests smoke
@@ -122,6 +144,7 @@ Routine pytest and the configured quality workflow use offline fixtures. The int
 | --- | --- |
 | `src/long_horizon_agent_harness/` | CLI, execution engine, persistence, providers, sandbox, research and evaluation |
 | `tests/` | Routine offline tests, including process-kill recovery and synthetic endurance |
+| `frontend/` | Horizon static UI, locked npm dependencies and browser verification |
 | `integration/`, `smoke/` | Local Docker integrations and opt-in Ollama checks and demo |
 | `fixtures/` | Reviewed synthetic research corpora |
 | `docs/`, `.github/workflows/` | Architecture, evidence and verification workflows |
@@ -132,6 +155,8 @@ Routine pytest and the configured quality workflow use offline fixtures. The int
 The host broker scopes web access and treats fetched text as untrusted. Docker has no network, runs as non-root with dropped capabilities, and receives bounded scratch space and read-only staged inputs. Docker shares a kernel and does not provide a hard security boundary. Arbitrary program execution requires exact approval. Keep local run directories, credentials and traces private. [Threat model](docs/security-and-threat-model.md)
 
 Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Broader model reliability, hosted CI for this candidate and other platforms remain unverified. One earlier Docker-backed grade failed for an unresolved reason. [Failure-injection evidence](docs/failure-injection-results.md) [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
+
+Horizon runs on the host with a numeric loopback address. There is no hosted deployment. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. External inference remains blocked, and Gemini has mocked contract coverage. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
 
 ## Licensing
 

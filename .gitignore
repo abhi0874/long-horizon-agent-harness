@@ -53,3 +53,9 @@ dist/
 /fixtures/*
 !/fixtures/research-v1.json
 !/fixtures/fieldnotes-v1.json
+
+# Horizon static build and frontend tools
+/frontend/node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/*.tsbuildinfo

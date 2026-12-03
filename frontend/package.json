@@ -1,0 +1,40 @@
+{
+    "name": "horizon-dashboard",
+    "version": "1.1.0",
+    "private": true,
+    "scripts": {
+        "build": "NEXT_TELEMETRY_DISABLED=1 next build --webpack",
+        "types": "tsc --noEmit",
+        "lint": "eslint app components lib tests",
+        "test": "node --experimental-strip-types --test tests/*.test.ts",
+        "contracts": "openapi-typescript ../docs/openapi-v1.json -o lib/schema.d.ts",
+        "browser": "node tests/browser.mjs",
+        "browser:settings": "node tests/settings-browser.mjs",
+        "browser:controls": "node tests/controls-browser.mjs",
+        "browser:composer": "node tests/composer-browser.mjs",
+        "browser:inspection": "node tests/inspection-browser.mjs"
+    },
+    "dependencies": {
+        "@fontsource-variable/geist": "5.3.0",
+        "lucide-react": "1.73.0",
+        "next": "16.4.6",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "recharts": "3.10.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "4.3.5",
+        "@types/node": "24.19.4",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "axe-core": "4.14.1",
+        "eslint": "9.39.5",
+        "eslint-config-next": "16.4.6",
+        "openapi-typescript": "7.13.0",
+        "playwright-core": "1.65.1",
+        "prettier": "3.10.1",
+        "tailwindcss": "4.3.5",
+        "typescript": "5.9.3"
+    },
+    "type": "module"
+}

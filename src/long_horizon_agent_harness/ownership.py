@@ -26,7 +26,8 @@ os.register_at_fork(after_in_child=_release_in_child)
 
 
 class Owner:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, *, directory_fd: int | None = None) -> None:
+        self._directory_fd = directory_fd
         self.executing = False
         self.directory = directory
         self.holder: tuple[int, int] | None = None
@@ -37,7 +38,11 @@ class Owner:
         if self.holder == identity:
             yield
             return
-        directory = os.open(self.directory, os.O_DIRECTORY | os.O_NOFOLLOW)
+        directory = (
+            os.open(self.directory, os.O_DIRECTORY | os.O_NOFOLLOW)
+            if self._directory_fd is None
+            else os.dup(self._directory_fd)
+        )
         try:
             parent = os.fstat(directory)
             if parent.st_uid != os.getuid() or parent.st_mode & 0o022:

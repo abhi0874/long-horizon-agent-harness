@@ -72,7 +72,7 @@ class Repository:
         self._credentials = credentials
         with self.owner.hold() if not readonly else nullcontext():
             self._db = sqlite3.connect(
-                path.resolve().as_uri() + "?mode=ro" if readonly else path,
+                path.absolute().as_uri() + "?mode=ro" if readonly else path,
                 uri=readonly,
                 isolation_level=None,
             )

@@ -1,7 +1,7 @@
 [project]
 name = "long-horizon-agent-harness"
-version = "1.0.0"
-description = "Local-first agent harness with durable execution, offline replay, and benchmark evaluation"
+version = "1.1.0"
+description = "Local-first agent harness with durable execution, offline replay, and the Horizon web interface"
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
@@ -18,12 +18,25 @@ dependencies = [
 [project.scripts]
 harness = "long_horizon_agent_harness.cli:app"
 
+[project.optional-dependencies]
+web = [
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+]
+
 [build-system]
 requires = ["uv_build==0.11.26"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["mypy", "pytest", "pytest-cov", "ruff"]
+dev = [
+    "fastapi==0.165.0",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "uvicorn==0.55.0",
+]
 
 [tool.ruff]
 target-version = "py312"

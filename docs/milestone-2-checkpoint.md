@@ -16,7 +16,7 @@
 
 ## Reproduce the local demonstration
 
-Start the dedicated loopback server using the [README settings](../README.md#run-locally). The cached model is `qwen3.8:latest`, API digest `47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163`. From the checkout, run:
+Start the dedicated loopback server using the [README settings](../README.md#run-the-cli-locally). The cached model is `qwen3.8:latest`, API digest `47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163`. From the checkout, run:
 
 ```sh
 (

@@ -4,12 +4,12 @@ The host CLI supports the full local tool set. The application container package
 
 ## Install and build
 
-From a clean checkout, run `uv sync --locked`, `uv lock --check` and `uv run --locked harness --help` with Python 3.12.13 and uv 0.11.26. Run `uv build` to produce the 1.0.0 wheel and source archive. To test the wheel with only locked runtime dependencies, create a separate environment:
+From a clean checkout, run `uv sync --locked`, `uv lock --check` and `uv run --locked harness --help` with Python 3.12.13 and uv 0.11.26. Run `uv build` to produce the 1.1.0 wheel and source archive. To test the wheel with only locked runtime dependencies, create a separate environment:
 
 ```sh
 uv venv --python 3.12.13 wheel-env
 UV_PROJECT_ENVIRONMENT=wheel-env uv sync --locked --no-dev --no-install-project
-uv pip install --python wheel-env/bin/python --no-deps dist/long_horizon_agent_harness-1.0.0-py3-none-any.whl
+uv pip install --python wheel-env/bin/python --no-deps dist/long_horizon_agent_harness-1.1.0-py3-none-any.whl
 wheel-env/bin/harness --help
 ```
 

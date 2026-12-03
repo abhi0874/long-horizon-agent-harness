@@ -41,8 +41,22 @@ class Workspace:
 
     def __init__(self, root: Path) -> None:
         self._fd = os.open(root, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+        self._validate_directory()
+
+    @classmethod
+    def from_directory_fd(cls, fd: int) -> "Workspace":
+        work = cls.__new__(cls)
+        work._fd = os.dup(fd)
+        work._validate_directory()
+        return work
+
+    def _validate_directory(self) -> None:
         st = os.fstat(self._fd)
-        if st.st_uid != os.getuid() or st.st_mode & 0o077:
+        if (
+            not stat.S_ISDIR(st.st_mode)
+            or st.st_uid != os.getuid()
+            or st.st_mode & 0o077
+        ):
             self.close()
             raise ToolFailure("Workspace store must be private")
 
