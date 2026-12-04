@@ -99,13 +99,24 @@ export function issues(d: Draft, c: Limits): Record<string, string> {
         errors.timeout_s = "Request timeout exceeds the run time limit.";
     if (cfg.max_output_tokens > cfg.max_tokens)
         errors.max_output_tokens = "Output cap exceeds the token budget.";
-    if (cfg.provider !== "ollama" || cfg.model !== "qwen3.8:latest")
+    if (cfg.provider === "gemini") {
+        if (cfg.model !== c.gemini_model)
+            errors.provider = "Gemini is unavailable in this local session.";
+        else if (cfg.gemini_consent !== true)
+            errors.gemini_consent =
+                "Acknowledge what this run sends to Google.";
+    } else if (
+        cfg.provider !== "ollama" ||
+        cfg.model !== "qwen3.8:latest" ||
+        cfg.gemini_consent
+    )
         errors.provider = "Select the qualified local model.";
     if (
         cfg.fallback_order &&
-        (!["compatible,native", "native,compatible"].includes(
-            cfg.fallback_order,
-        ) ||
+        (cfg.provider !== "ollama" ||
+            !["compatible,native", "native,compatible"].includes(
+                cfg.fallback_order,
+            ) ||
             !cfg.fallback_order.split(",").every((r) => c.routes.includes(r)) ||
             cfg.max_retries < 1)
     )

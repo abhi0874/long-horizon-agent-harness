@@ -67,7 +67,7 @@ The same intent, settlement and ownership boundaries apply to these controls. Op
 
 ## Milestone 3 deployment and routing
 
-In a live run the engine reserves each inference separately. An eligible settled failure can move to the second configured local route with the same frozen request if the remaining budget and deadline admit it. A crash with unknown routed usage consumes the hold and pauses. A shared server outage can affect both paths. The Gemini adapter has deterministic HTTP fixture coverage. Live external dispatch is blocked. [Routing policy](provider-adapters.md) · [Combined failure tests](failure-injection-results.md)
+In a live run the engine reserves each inference separately. An eligible settled failure can move to the second configured local route with the same frozen request if the remaining budget and deadline admit it. A crash with unknown routed usage consumes the hold and pauses. A shared server outage can affect both paths. The local web launcher can offer an explicitly enabled Gemini route with consent bound to the run. The Gemini adapter has deterministic HTTP fixture coverage. Local execution and fallback stay on the qualified Ollama routes by default. [Routing policy](provider-adapters.md) · [Combined failure tests](failure-injection-results.md)
 
 The default Compose application reads and manages private runs offline. The Desktop override reaches the local model through the host gateway and permits workspace-only tools. Research and isolated code execution use the host CLI. The application container runs without the Docker socket. [Deployment boundaries](operations.md)
 

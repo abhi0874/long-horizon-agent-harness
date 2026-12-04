@@ -261,7 +261,7 @@ function HistoryList({
                             [
                                 "route",
                                 "Provider route",
-                                ["", "native", "compatible"],
+                                ["", "native", "compatible", "gemini"],
                             ],
                             [
                                 "sort",

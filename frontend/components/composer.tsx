@@ -426,49 +426,113 @@ function Form({
                             <h2>Advanced settings</h2>
                         </div>
                         <details>
-                            <summary>Local provider & advanced budgets</summary>
+                            <summary>
+                                {caps.gemini_model
+                                    ? "Provider & advanced budgets"
+                                    : "Local provider & advanced budgets"}
+                            </summary>
                             <label>
-                                Local provider
+                                {caps.gemini_model
+                                    ? "Inference provider"
+                                    : "Local provider"}
                                 <select
+                                    {...attrs("provider")}
                                     value={cfg.provider}
-                                    onChange={() => {}}
+                                    onChange={(e) => {
+                                        if (
+                                            e.currentTarget.value ===
+                                                "gemini" &&
+                                            caps.gemini_model
+                                        )
+                                            config({
+                                                provider: "gemini",
+                                                model: caps.gemini_model,
+                                                gemini_consent: null,
+                                                fallback_order: null,
+                                            });
+                                        else
+                                            config({
+                                                provider: "ollama",
+                                                model: "qwen3.8:latest",
+                                                gemini_consent: null,
+                                            });
+                                    }}
                                 >
                                     <option value="ollama">
-                                        Ollama · {cfg.model}
+                                        Ollama · qwen3.8:latest
                                     </option>
+                                    {caps.gemini_model && (
+                                        <option value="gemini">
+                                            Google Gemini · {caps.gemini_model}
+                                        </option>
+                                    )}
                                 </select>
+                                {msg("provider")}
                             </label>
-                            <label>
-                                Provider fallback
-                                <select
-                                    {...attrs("fallback_order")}
-                                    value={cfg.fallback_order ?? ""}
-                                    onChange={(e) =>
-                                        config({
-                                            fallback_order: (e.target.value ||
-                                                null) as Config["fallback_order"],
-                                        })
-                                    }
-                                >
-                                    <option value="">
-                                        Off · compatible route
-                                    </option>
-                                    {["native,compatible", "compatible,native"]
-                                        .filter((x) =>
-                                            x
-                                                .split(",")
-                                                .every((r) =>
-                                                    caps.routes.includes(r),
-                                                ),
-                                        )
-                                        .map((x) => (
-                                            <option key={x} value={x}>
-                                                {x.replace(",", " → ")}
-                                            </option>
-                                        ))}
-                                </select>
-                                {msg("fallback_order")}
-                            </label>
+                            {cfg.provider === "gemini" ? (
+                                <div>
+                                    <label className="inline">
+                                        <input
+                                            {...attrs("gemini_consent")}
+                                            type="checkbox"
+                                            checked={
+                                                cfg.gemini_consent === true
+                                            }
+                                            onChange={(e) =>
+                                                config({
+                                                    gemini_consent: e
+                                                        .currentTarget.checked
+                                                        ? true
+                                                        : null,
+                                                })
+                                            }
+                                        />
+                                        Allow this run to send its goal and
+                                        relevant tool results to Google.
+                                    </label>
+                                    <p className="help">
+                                        Use public or synthetic data. Google may
+                                        review free-tier inputs and outputs.
+                                    </p>
+                                    {msg("gemini_consent")}
+                                </div>
+                            ) : (
+                                <label>
+                                    Provider fallback
+                                    <select
+                                        {...attrs("fallback_order")}
+                                        value={cfg.fallback_order ?? ""}
+                                        onChange={(e) =>
+                                            config({
+                                                fallback_order: (e.target
+                                                    .value ||
+                                                    null) as Config["fallback_order"],
+                                            })
+                                        }
+                                    >
+                                        <option value="">
+                                            Off · compatible route
+                                        </option>
+                                        {[
+                                            "native,compatible",
+                                            "compatible,native",
+                                        ]
+                                            .filter((x) =>
+                                                x
+                                                    .split(",")
+                                                    .every((r) =>
+                                                        caps.routes.includes(r),
+                                                    ),
+                                            )
+                                            .map((x) => (
+                                                <option key={x} value={x}>
+                                                    {x.replace(",", " → ")}
+                                                </option>
+                                            ))}
+                                    </select>
+                                    {msg("fallback_order")}
+                                </label>
+                            )}
                             <div className="fields">
                                 {number("max_output_tokens")}
                                 {number("timeout_s")}
@@ -576,7 +640,12 @@ function Form({
                     <p>Review the scope before creating your run.</p>
                     <dl>
                         {[
-                            ["Provider", "Local Ollama"],
+                            [
+                                "Provider",
+                                cfg.provider === "gemini"
+                                    ? "Google Gemini"
+                                    : "Local Ollama",
+                            ],
                             ["Model", cfg.model],
                             ["Artifact targets", targets.length],
                             ["Permitted tools", p.allow.length],
@@ -608,7 +677,13 @@ function Form({
                         if (!busy.current) setReview(undefined);
                     }}
                 >
-                    <p>{d.goal}</p>
+                    <p>{review.goal}</p>
+                    {review.config.provider === "gemini" && (
+                        <p>
+                            Starting this run sends its goal and relevant tool
+                            results to Google.
+                        </p>
+                    )}
                     <dl className="review-list">
                         {targets.map((t) => (
                             <div key={t.path}>

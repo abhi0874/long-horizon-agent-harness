@@ -56,7 +56,7 @@ uv run --locked --extra web python -m long_horizon_agent_harness.web \
   --root .runs/horizon --ui frontend/out --port 8765
 ```
 
-Open the one-time link printed by the launcher. Use **New run** to set a task, permitted tools, and an expected artifact digest. Review and create the run, then choose **Start execution**. Run history links to artifacts and replay. **Settings → End local session** revokes access. For live execution, start the qualified local Ollama server below. [Frontend setup and verification](docs/frontend.md) · [Backend setup](docs/web-backend.md) · [API contracts](docs/api-contracts.md)
+Open the one-time link printed by the launcher. Use **New run** to set a task, permitted tools, and an expected artifact digest. Review and create the run, then choose **Start execution**. Run history links to artifacts and replay. **Settings → End local session** revokes access. For live execution, start the qualified local Ollama server below or explicitly enable Gemini for a billing-disabled project. [Optional Gemini setup](docs/frontend.md#run-with-gemini) [Frontend setup and verification](docs/frontend.md) · [Backend setup](docs/web-backend.md) · [API contracts](docs/api-contracts.md)
 
 The Slate & Ivory overview below shows eight synthetic runs persisted in an isolated browser-test catalog. A new, empty catalog displays zero runs. [Screen gallery](docs/ui-wireframes.md) · [v1.1.1 review notes](docs/release-1.1.1.md)
 
@@ -88,7 +88,7 @@ uv run --locked harness status .runs/proof
 uv run --locked harness replay .runs/proof
 ```
 
-Use `harness resume DIRECTORY` after interruption. Use `harness approve DIRECTORY APPROVAL_ID` or `harness deny DIRECTORY APPROVAL_ID` for a pending exact action, and `harness cancel DIRECTORY` to stop a run. Configuration precedence is environment, local `.env`, then defaults. Default provider configuration is scripted mock for Python callers. The CLI defaults to the qualified Ollama model. Set `HARNESS_FALLBACK_ORDER=native,compatible` to permit one switch between the pinned local Ollama transports. External adapters support offline contract testing. Live external inference is blocked by the free-only policy. [Provider configuration and limits](docs/provider-adapters.md) [CLI and settings](docs/agent-loop.md) · [Troubleshooting](docs/troubleshooting.md)
+Use `harness resume DIRECTORY` after interruption. Use `harness approve DIRECTORY APPROVAL_ID` or `harness deny DIRECTORY APPROVAL_ID` for a pending exact action, and `harness cancel DIRECTORY` to stop a run. Configuration precedence is environment, local `.env`, then defaults. Default provider configuration is scripted mock for Python callers. The CLI defaults to the qualified Ollama model. Set `HARNESS_FALLBACK_ORDER=native,compatible` to permit one switch between the pinned local Ollama transports. External adapters support offline contract testing. The CLI retains the default block on live external inference. [Provider configuration and limits](docs/provider-adapters.md) [CLI and settings](docs/agent-loop.md) · [Troubleshooting](docs/troubleshooting.md)
 
 ## Run with Docker Compose
 
@@ -158,7 +158,7 @@ The host broker scopes web access and treats fetched text as untrusted. Docker h
 
 Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Broader model reliability, hosted CI for this candidate and other platforms remain unverified. One earlier Docker-backed grade failed for an unresolved reason. [Failure-injection evidence](docs/failure-injection-results.md) [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
 
-Horizon runs on the host with a numeric loopback address. There is no hosted deployment. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. External inference remains blocked, and Gemini has mocked contract coverage. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
+Horizon runs on the host with a numeric loopback address. There is no hosted deployment. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. One local Gemini 3.5 Flash-Lite run completed through the optional cloud route with a verified artifact and offline replay. Gemini 3.6 Flash has fixture coverage. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
 
 ## Licensing
 

@@ -10,9 +10,11 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const live = process.argv.includes("--live");
+const gemini = process.argv.includes("--gemini-fixture");
+assert(!(live && gemini));
 const backend = spawn(
     "../.venv/bin/python",
-    ["tests/backend.py", ...(live ? [] : ["--mock-composer"])],
+    ["tests/backend.py", ...(live ? [] : ["--mock-composer"]), ...(gemini ? ["--gemini-fixture"] : [])],
     { stdio: ["pipe", "pipe", "inherit"] },
 );
 const lines = createInterface({ input: backend.stdout })[
@@ -105,6 +107,21 @@ try {
     await page.getByLabel("Step budget", { exact: true }).fill("8");
     await page.getByLabel("Token budget", { exact: true }).fill("32000");
     await page.getByLabel("Time limit (seconds)", { exact: true }).fill("120");
+    if (gemini) {
+        await page.getByText("Provider & advanced budgets", { exact: true }).click();
+        const provider = page.getByLabel("Inference provider");
+        assert.equal(await provider.inputValue(), "ollama");
+        await provider.selectOption({
+            label: "Google Gemini · gemini-3.5-flash-lite",
+        });
+        await page.getByRole("button", { name: "Review configuration" }).click();
+        const consent = page.getByRole("checkbox", { name: /send its goal/ });
+        assert.equal(await consent.getAttribute("aria-invalid"), "true");
+        assert.equal(await consent.getAttribute("aria-describedby"), "gemini_consent-error");
+        assert.equal(creates.length, 0);
+        await consent.check();
+        assert.equal(await page.getByLabel("Provider fallback").count(), 0);
+    }
     if (!live) {
         for (const [width, height] of [
             [1440, 900],
@@ -170,7 +187,7 @@ try {
                     scrollTo(0, 0);
                 });
             }
-            if (captureScreenshots && width !== 320)
+            if (!gemini && captureScreenshots && width !== 320)
                 await page.screenshot({
                     path: "../docs/images/composer/composer-" + width + ".png",
                 });
@@ -268,7 +285,7 @@ try {
     await taskRow.locator("small").filter({ hasText: /^pending$/ }).waitFor();
     assert.equal(await taskRow.locator("svg circle").count(), 1);
     assert.equal(starts.length, 0);
-    if (!live) {
+    if (!live && !gemini) {
         await page.route(
             "**/api/v1/health",
             async (route) => {
@@ -293,6 +310,11 @@ try {
         assert(await start.isDisabled());
         await page.getByRole("button", { name: "Refresh status" }).click();
     }
+    if (gemini) {
+        assert.equal((await healthSnapshot).ollama, "unavailable");
+        await page.waitForFunction(() => !document.querySelector("button.start-btn")?.disabled);
+        assert(await start.isEnabled());
+    }
     async function captures(state) {
         for (const [width, height] of [
             [1440, 900],
@@ -312,7 +334,7 @@ try {
             );
             await checkTargets(page);
             await checkAccessibility(page);
-            if (captureScreenshots && width !== 320)
+            if (!gemini && captureScreenshots && width !== 320)
                 await page.screenshot({
                     path:
                         "../docs/images/workspace/" +
@@ -445,7 +467,7 @@ try {
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
-    console.log(live ? "Local Ollama" : "Offline fixture", result);
+    console.log(live ? "Local Ollama" : gemini ? "Offline Gemini fixture" : "Offline fixture", result);
 } finally {
     await browser?.close();
     backend.stdin.end();

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import socket
 import sys
 import tempfile
@@ -54,6 +55,12 @@ class Proof:
             ),
             usage=Usage(source="fixture", input_tokens=704, output_tokens=30),
         )
+
+
+def gemini_proof(release: Path, config: RunConfig, creds: Credentials) -> Proof:
+    assert config.provider == "gemini" and config.gemini_consent
+    assert creds.gemini_api_key
+    return Proof(release)
 
 
 def seed(root: Path) -> None:
@@ -173,6 +180,10 @@ def seed_outcomes(root: Path) -> None:
 
 def main() -> None:
     mock = "--mock-composer" in sys.argv
+    gemini = mock and "--gemini-fixture" in sys.argv
+    if gemini:
+        os.environ["HARNESS_GEMINI_API_KEY"] = "synthetic-browser-" + "gemini"
+
     with (
         tempfile.TemporaryDirectory() as root,
         socket.socket() as sock,
@@ -182,7 +193,11 @@ def main() -> None:
             stack.enter_context(
                 patch(
                     "long_horizon_agent_harness.web.api._local",
-                    return_value={"models": [{"name": MODEL, "digest": MODEL_DIGEST}]},
+                    return_value={
+                        "models": []
+                        if gemini
+                        else [{"name": MODEL, "digest": MODEL_DIGEST}]
+                    },
                 )
             )
         sock.bind(("127.0.0.1", 0))
@@ -192,6 +207,11 @@ def main() -> None:
             port,
             ui=Path("out"),
             provider=partial(Proof, Path(root) / "release") if mock else Ollama,
+            enable_gemini=gemini,
+            gemini_model="gemini-3.5-flash-lite",
+            gemini_provider=partial(gemini_proof, Path(root) / "release")
+            if gemini
+            else None,
         )
         server = uvicorn.Server(
             uvicorn.Config(
@@ -225,6 +245,9 @@ def main() -> None:
                     closing(Workspace(stores[0].parent / "blobs")) as work,
                 ):
                     r = repo.run()
+                    assert r.config["provider"] == ("gemini" if gemini else "ollama")
+                    if gemini:
+                        assert r.config["model"] == "gemini-3.5-flash-lite"
                     artifacts = repo.artifacts()
                     expected = b"OK" if mock else b"ORBIT-7"
                     assert r.status == RunStatus.SUCCEEDED and len(artifacts) == 1

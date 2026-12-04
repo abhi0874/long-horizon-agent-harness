@@ -828,6 +828,9 @@ class Engine:
                     and "stuck_v1" not in spec.arguments
                     and ordinal < self.config.max_retries
                     and kind in (ErrorKind.RATE_LIMIT, ErrorKind.UNAVAILABLE)
+                    and not (
+                        self.config.gemini_consent and kind == ErrorKind.RATE_LIMIT
+                    )
                     and isinstance(exc, ProviderError)
                     and self.now() < req.deadline_utc_us
                     and not self.clock.backwards

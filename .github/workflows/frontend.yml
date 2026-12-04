@@ -38,6 +38,7 @@ jobs:
             export HORIZON_TEST_BROWSER="$browser"
             npm run browser
             npm run browser:composer
+            npm run browser:composer -- --gemini-fixture
             npm run browser:controls
             npm run browser:inspection
             npm run browser:settings

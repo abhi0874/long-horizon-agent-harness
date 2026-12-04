@@ -391,7 +391,7 @@ export function RunStatus({
     const available =
         (connection === "Live" || connection === "Opening stream") &&
         accepted !== run?.revision &&
-        probe?.ollama === "available";
+        (run?.config?.provider === "gemini" || probe?.ollama === "available");
     const [reviewRevision, reviewStart] = useState<number>();
     const canStart =
         !!run &&
@@ -527,6 +527,15 @@ export function RunStatus({
                 </p>
             )}
             {run?.status === "ready" &&
+                run.config?.provider === "gemini" &&
+                !run.selectable_actions.includes("execute") && (
+                    <p role="status">
+                        Gemini execution is unavailable. Check the local
+                        launcher.
+                    </p>
+                )}
+            {run?.status === "ready" &&
+                run.config?.provider === "ollama" &&
                 probe &&
                 probe.ollama !== "available" && (
                     <p role="status">

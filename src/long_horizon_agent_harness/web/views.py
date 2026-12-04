@@ -7,6 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from ..config import GeminiModel
 from ..engine import Target, wall_us
 from ..memory import Memory
 from ..ollama import MODEL_DIGEST
@@ -27,16 +28,15 @@ TERMINAL = {
 SENSITIVE = {"run_shell", "run_python", "run_tests"}
 
 
-def local(repo: Repository, tools: frozenset[str]) -> c.LocalConfig | None:
+def supported(repo: Repository, tools: frozenset[str]) -> c.ExecutionConfig | None:
     run = repo.run()
     try:
-        cfg = c.LocalConfig.model_validate(run.config)
+        cfg = c.ExecutionConfig.model_validate(run.config)
     except ValueError:
         return None
     if (
-        run.metadata.model_digest != MODEL_DIGEST
-        or not set(run.metadata.allowed_tools) <= tools
-    ):
+        cfg.provider == "ollama" and run.metadata.model_digest != MODEL_DIGEST
+    ) or not set(run.metadata.allowed_tools) <= tools:
         return None
     if not SENSITIVE.intersection(run.metadata.allowed_tools) <= set(
         run.metadata.approval_tools
@@ -69,14 +69,24 @@ def budget(repo: Repository) -> c.BudgetView:
     )
 
 
-def summary(repo: Repository, key: str, web: bool, tools: frozenset[str]) -> c.RunView:
+def provider_enabled(cfg: c.ExecutionConfig, gemini_model: GeminiModel | None) -> bool:
+    return cfg.provider == "ollama" or cfg.model == gemini_model
+
+
+def summary(
+    repo: Repository,
+    key: str,
+    web: bool,
+    tools: frozenset[str],
+    gemini_model: GeminiModel | None,
+) -> c.RunView:
     r = repo.run()
-    cfg = local(repo, tools)
+    cfg = supported(repo, tools)
     actions: list[c.Action] = []
     if cfg and r.status not in TERMINAL:
         if web or r.phase.value != "intent":
             actions.append("cancel")
-        if not web:
+        if not web and provider_enabled(cfg, gemini_model):
             if r.status == RunStatus.READY:
                 actions.append("execute")
             elif r.phase.value == "await_approval":

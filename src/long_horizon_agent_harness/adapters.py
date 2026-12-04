@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .config import GEMINI_BASE, OPENAI_BASE, RunConfig
+from .config import GEMINI_BASE, GEMINI_MODELS, OPENAI_BASE, RunConfig
 from .ollama import (
     ENDPOINT,
     MODEL,
@@ -33,6 +33,8 @@ def gemini_body(req: ProviderRequest) -> dict[str, Any]:
         "maxOutputTokens": req.max_output_tokens,
         "temperature": 0,
     }
+    if req.model in GEMINI_MODELS:
+        settings["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
     body: dict[str, Any] = {"generationConfig": settings, "contents": []}
     for index, m in enumerate(req.messages):
         parts = [{"text": m.content}]
@@ -151,25 +153,26 @@ class HTTPProvider:
         credentials: Credentials,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        allow_gemini: bool = False,
     ) -> None:
         if config.provider not in {"gemini", "openai_compatible"}:
             raise ValueError("Unsupported adapter configuration")
         self.config = config
         self.credentials = credentials
         self.transport = transport
+        self.allow_gemini = allow_gemini
 
     def generate(self, request: ProviderRequest) -> ProviderResponse:
         if request.model != self.config.model:
             raise ProviderError(ErrorKind.UNAVAILABLE)
         if not isinstance(self.transport, httpx.MockTransport):
-            # No allowlisted external service has an enforceable zero-cost entitlement.
-            if (self.config.provider, self.config.endpoint, request.model) != (
-                "openai_compatible",
-                ENDPOINT + "/v1",
-                MODEL,
-            ):
+            if self.config.provider == "gemini":
+                if not self.allow_gemini or not self.config.gemini_consent:
+                    raise ProviderError(ErrorKind.UNSUPPORTED)
+            elif (self.config.endpoint, request.model) == (ENDPOINT + "/v1", MODEL):
+                qualified_time(request)
+            else:
                 raise ProviderError(ErrorKind.UNSUPPORTED)
-            qualified_time(request)
         raw = request.model_dump(mode="json")
         if self.credentials.redact(raw) != raw:
             raise ProviderError(ErrorKind.REDACTED_DECISION)

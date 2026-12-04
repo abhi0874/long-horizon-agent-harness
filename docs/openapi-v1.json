@@ -518,6 +518,22 @@
           "default_config": {
             "$ref": "#/components/schemas/LocalConfig"
           },
+          "gemini_model": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3.6-flash"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Model"
+          },
           "restrictions": {
             "items": {
               "type": "string"
@@ -944,6 +960,136 @@
         "title": "Exchange",
         "type": "object"
       },
+      "ExecutionConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "compaction_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compaction Percent"
+          },
+          "fallback_order": {
+            "anyOf": [
+              {
+                "enum": [
+                  "native,compatible",
+                  "compatible,native"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Order"
+          },
+          "gemini_consent": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Consent"
+          },
+          "max_output_tokens": {
+            "default": 1024,
+            "maximum": 8192.0,
+            "minimum": 1.0,
+            "title": "Max Output Tokens",
+            "type": "integer"
+          },
+          "max_retries": {
+            "default": 1,
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_steps": {
+            "default": 100,
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Max Steps",
+            "type": "integer"
+          },
+          "max_tokens": {
+            "default": 16384,
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Max Tokens",
+            "type": "integer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "const": "qwen3.8:latest",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3.6-flash"
+                ],
+                "type": "string"
+              }
+            ],
+            "default": "qwen3.8:latest",
+            "title": "Model"
+          },
+          "provider": {
+            "default": "ollama",
+            "enum": [
+              "ollama",
+              "gemini"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "stuck_recoveries": {
+            "default": 2,
+            "title": "Stuck Recoveries",
+            "type": "integer"
+          },
+          "stuck_threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stuck Threshold"
+          },
+          "time_limit_s": {
+            "default": 600,
+            "maximum": 86400.0,
+            "minimum": 1.0,
+            "title": "Time Limit S",
+            "type": "integer"
+          },
+          "timeout_s": {
+            "default": 30,
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Timeout S",
+            "type": "integer"
+          }
+        },
+        "title": "ExecutionConfig",
+        "type": "object"
+      },
       "HealthView": {
         "additionalProperties": false,
         "properties": {
@@ -1118,6 +1264,10 @@
               }
             ],
             "title": "Fallback Order"
+          },
+          "gemini_consent": {
+            "title": "Gemini Consent",
+            "type": "null"
           },
           "max_output_tokens": {
             "default": 1024,
@@ -1819,7 +1969,7 @@
           "config": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LocalConfig"
+                "$ref": "#/components/schemas/ExecutionConfig"
               },
               {
                 "type": "null"
@@ -1956,6 +2106,18 @@
             ],
             "title": "Fallback Order"
           },
+          "gemini_consent": {
+            "anyOf": [
+              {
+                "const": true,
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Consent"
+          },
           "max_output_tokens": {
             "maximum": 8192.0,
             "minimum": 1.0,
@@ -1981,12 +2143,27 @@
             "type": "integer"
           },
           "model": {
-            "const": "qwen3.8:latest",
-            "title": "Model",
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "qwen3.8:latest",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "gemini-3.1-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-3.6-flash"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Model"
           },
           "provider": {
-            "const": "ollama",
+            "enum": [
+              "ollama",
+              "gemini"
+            ],
             "title": "Provider",
             "type": "string"
           },
@@ -2785,7 +2962,8 @@
                 {
                   "enum": [
                     "native",
-                    "compatible"
+                    "compatible",
+                    "gemini"
                   ],
                   "type": "string"
                 },

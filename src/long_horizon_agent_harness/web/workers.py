@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..command_service import execution_engine, operator_stop
+from ..config import GeminiModel, RunConfig
 from ..ollama import Ollama
 from ..ownership import Conflict
 from ..providers import Provider
@@ -25,6 +26,8 @@ from . import contracts as c
 from . import views
 from .security import display
 from .store import Catalog, Entry
+
+GeminiFactory = Callable[[RunConfig, Credentials], Provider]
 
 
 class YieldWorker(Exception):
@@ -42,6 +45,8 @@ def mutate(
     binding: str,
     tools: frozenset[str],
     provider: Callable[[], Provider],
+    gemini_provider: GeminiFactory | None,
+    gemini_model: GeminiModel | None,
 ) -> None:
     os.umask(0o077)
     stop = threading.Event()
@@ -78,9 +83,11 @@ def mutate(
             cat.opened(e, writer=True) as (repo, work),
         ):
             r = repo.run()
+            cfg = views.supported(repo, tools)
             if (
                 r.revision != revision
-                or views.local(repo, tools) is None
+                or cfg is None
+                or not views.provider_enabled(cfg, gemini_model)
                 or r.status in views.TERMINAL
             ):
                 raise Conflict("Stale or restricted run")
@@ -97,6 +104,7 @@ def mutate(
                 provider(),
                 recovering=action == "resume",
                 approval=approval_id or None,
+                gemini_provider=gemini_provider,
             )
             engine.before_admission = boundary
             pipe.send_bytes(b"ready")
@@ -176,11 +184,15 @@ class Supervisor:
         creds: Credentials,
         tools: frozenset[str],
         provider: Callable[[], Provider] = Ollama,
+        gemini_provider: GeminiFactory | None = None,
+        gemini_model: GeminiModel | None = None,
     ) -> None:
         self.root = root
         self.creds = creds
         self.tools = tools
         self.provider = provider
+        self.gemini_provider = gemini_provider
+        self.gemini_model = gemini_model
         self.ctx = mp.get_context("spawn")
         self.lock = threading.RLock()
         self.workers: dict[str, Child] = {}
@@ -241,7 +253,16 @@ class Supervisor:
                 if len(self.workers) >= 2:
                     raise c.Overloaded
                 ch = self.spawn(
-                    mutate, e, action, rev, aid, binding, self.tools, self.provider
+                    mutate,
+                    e,
+                    action,
+                    rev,
+                    aid,
+                    binding,
+                    self.tools,
+                    self.provider,
+                    self.gemini_provider,
+                    self.gemini_model,
                 )
                 self.workers[e.key] = ch
                 try:

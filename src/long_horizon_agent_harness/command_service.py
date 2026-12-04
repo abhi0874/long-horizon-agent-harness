@@ -136,6 +136,7 @@ def execution_engine(
     recovering: bool,
     approval: str | None,
     http_provider: Callable[[RunConfig, Credentials], Provider] | None = None,
+    gemini_provider: Callable[[RunConfig, Credentials], Provider] | None = None,
 ) -> Engine:
     run = repo.run()
     if not recovering and approval is None and run.status != RunStatus.READY:
@@ -146,7 +147,11 @@ def execution_engine(
     if container_mode() == "offline":
         raise Conflict("Execution requires the local Ollama Compose override")
     provider: Provider
-    if frozen.provider in {"gemini", "openai_compatible"}:
+    if frozen.provider == "gemini" and frozen.gemini_consent:
+        if gemini_provider is None or not creds.gemini_api_key:
+            raise Conflict("Gemini is not enabled in this service")
+        provider = gemini_provider(frozen, creds)
+    elif frozen.provider in {"gemini", "openai_compatible"}:
         if http_provider is None:
             raise Conflict("External adapter unavailable in this service")
         selected, _ = load_config()

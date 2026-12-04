@@ -72,7 +72,7 @@ export function catalogFilters(params: URLSearchParams) {
             "cancelled",
             "exhausted",
         ]),
-        route: choice("route", ["native", "compatible"]),
+        route: choice("route", ["native", "compatible", "gemini"]),
         sort: choice("sort", ["created", "duration", "steps"]),
         order: choice("order", ["asc", "desc"]),
         from: readDate("from"),
