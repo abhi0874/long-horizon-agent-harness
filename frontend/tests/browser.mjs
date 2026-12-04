@@ -30,10 +30,24 @@ try {
         }
         return route.continue();
     });
-    await page.goto(launch);
-    await page.getByText("No runs yet.", { exact: false }).waitFor();
+    // History and overview are independent reads. Let history finish first.
+    const overviewGate = Promise.withResolvers();
+    await page.route("**/api/v1/overview?*", async (route) => {
+        await overviewGate.promise;
+        await route.fallback();
+    }, { times: 1 });
+    const metrics = page.locator(".metric strong");
+    try {
+        await page.goto(launch);
+        await page.getByText("No runs yet.", { exact: false }).waitFor();
+        assert.equal(await metrics.locator(".skeleton").count(), 4);
+        assert.equal(await page.locator('.metric strong[aria-busy="true"]').count(), 4);
+    } finally {
+        overviewGate.resolve();
+    }
     assert.equal(new URL(page.url()).hash, "");
-    assert.equal(await page.locator(".metric strong").first().innerText(), "0");
+    await page.locator('.metric strong[aria-busy="false"]').first().waitFor();
+    assert.deepEqual(await metrics.allTextContents(), ["0", "—", "0", "0"]);
     await page
         .locator(".connection")
         .getByText("Local API connected", { exact: true })
@@ -42,7 +56,8 @@ try {
     assert.equal((await lines.next()).value, "seeded");
     await page.getByRole("button", { name: "Refresh dashboard" }).click();
     await page.getByText("Verify artifact hashes", { exact: true }).waitFor();
-    assert.deepEqual(await page.locator(".metric strong").allTextContents(), [
+    await metrics.first().filter({ hasText: /^8$/ }).waitFor();
+    assert.deepEqual(await metrics.allTextContents(), [
         "8",
         "83.3%",
         "2",
@@ -186,6 +201,13 @@ try {
         .locator(".connection")
         .filter({ hasText: "API read unavailable" })
         .waitFor();
+    await page.getByText(/Showing the last observation/).waitFor();
+    assert.equal(await metrics.first().innerText(), "8");
+    await page.getByRole("button", { name: "week", exact: true }).click();
+    await metrics.first().filter({ hasText: /^—$/ }).waitFor();
+    assert.deepEqual(await metrics.allTextContents(), ["—", "—", "—", "—"]);
+    assert.equal(await page.locator('.metric strong[aria-busy="true"]').count(), 0);
+    await page.getByRole("button", { name: "Retry overview" }).waitFor();
     await page.unroute("**/api/v1/overview?*");
     await page.getByRole("button", { name: "Retry overview" }).click();
     await page.waitForFunction(

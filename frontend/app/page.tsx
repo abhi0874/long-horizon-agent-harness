@@ -190,6 +190,8 @@ export default function Dashboard() {
     }, []);
     const connected = connection === "connected",
         s = connected && summary.period === period ? summary.data : undefined,
+        metricsLoading =
+            connection === "connecting" || (connected && summary.period !== period),
         p = provider.data;
     const retry = () => {
         setHistoryCursor("");
@@ -329,15 +331,9 @@ export default function Dashboard() {
                                     {m.label}
                                     <m.icon />
                                 </div>
-                                <strong
-                                    aria-busy={
-                                        !s && connection === "connecting"
-                                    }
-                                >
+                                <strong aria-busy={metricsLoading}>
                                     {m.value ??
-                                        (connection === "connecting" ||
-                                        (connected &&
-                                            summary.period !== period) ? (
+                                        (metricsLoading ? (
                                             <span className="skeleton" />
                                         ) : (
                                             "—"
