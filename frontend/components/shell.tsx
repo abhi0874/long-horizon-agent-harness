@@ -244,22 +244,16 @@ export function Shell({
         setModal("");
         command?.review();
     }
+    const selected = page === "Overview"
+        ? (["activity", "runs", "providers"].includes(section) ? section : "overview")
+        : destinations.find((destination) => destination.label === page)?.id;
     const nav = (
         <nav aria-label="Workspace navigation">
             {destinations.map(({ id, label, icon: Icon }) => (
                 <button
                     key={id}
                     onClick={() => go(id)}
-                    aria-current={
-                        (
-                            page === "Task composer"
-                                ? id === "composer"
-                                : page === label ||
-                                  (page === "Overview" && section === id)
-                        )
-                            ? "location"
-                            : undefined
-                    }
+                    aria-current={id === selected ? "location" : undefined}
                     aria-label={label}
                     onFocus={() => setDismissed("")}
                     onMouseEnter={() => setDismissed("")}
@@ -442,7 +436,7 @@ export function Shell({
 export function NewRun({ open }: { open: () => void }) {
     return (
         <section className="newrun">
-            <div className="orbits" aria-hidden="true" />
+            <div className="horizon-lines" aria-hidden="true" />
             <span className="action-icon">
                 <Command />
             </span>

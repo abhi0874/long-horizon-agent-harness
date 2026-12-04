@@ -58,6 +58,8 @@ uv run --locked --extra web python -m long_horizon_agent_harness.web \
 
 Open the one-time link printed by the launcher. Use **New run** to set a task, permitted tools, and an expected artifact digest. Review and create the run, then choose **Start execution**. Run history links to artifacts and replay. **Settings → End local session** revokes access. For live execution, start the qualified local Ollama server below. [Frontend setup and verification](docs/frontend.md) · [Backend setup](docs/web-backend.md) · [API contracts](docs/api-contracts.md)
 
+The Slate & Ivory overview below shows eight synthetic runs persisted in an isolated browser-test catalog. A new, empty catalog displays zero runs. [Screen gallery](docs/ui-wireframes.md) · [v1.1.1 review notes](docs/release-1.1.1.md)
+
 ![Horizon overview with synthetic run metrics, activity and provider health](docs/images/dashboard/overview-1440.png)
 
 ## Run the CLI locally

@@ -153,11 +153,14 @@ async function captures(p, state) {
             ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
         );
         assert.deepEqual(violations, []);
-        if (captureScreenshots && width !== 320)
+        if (captureScreenshots && width !== 320) {
+            // Previous evidence checks can leave the page scrolled to a citation.
+            if (!trigger) await p.evaluate(() => window.scrollTo(0, 0));
             await p.screenshot({
                 path:
                     "../docs/images/inspection/" + state + "-" + width + ".png",
             });
+        }
         if (trigger) {
             await p.keyboard.press("Escape");
             await p.getByRole("dialog").waitFor({ state: "detached" });

@@ -82,6 +82,17 @@ try {
     await page.getByRole("combobox").fill("recent");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.activeElement.id === "runs");
+    const current = page.locator("aside nav [aria-current]");
+    assert.equal(await current.count(), 1);
+    assert.equal(await current.getAttribute("aria-label"), "Recent runs");
+    const other = page.getByRole("button", { name: "Task composer", exact: true });
+    await other.hover();
+    const background = (el) => getComputedStyle(el).backgroundColor;
+    assert.notEqual(await other.evaluate(background), await current.evaluate(background));
+    await page.keyboard.press("Tab");
+    await other.focus();
+    assert(await other.evaluate((el) => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"));
+
     await page.getByRole("button", { name: "New run", exact: true }).click();
     await page.getByLabel("Task goal").waitFor();
     await page.getByRole("button", { name: "Overview", exact: true }).click();

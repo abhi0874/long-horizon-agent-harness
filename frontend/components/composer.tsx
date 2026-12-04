@@ -222,20 +222,18 @@ function Form({
                             </div>
                             <h2>Goal & acceptance</h2>
                         </div>
-                        <label>
-                            Task goal
-                            <textarea
-                                {...attrs("goal")}
-                                rows={3}
-                                maxLength={4096}
-                                placeholder="Describe the work and what a successful result contains."
-                                value={d.goal}
-                                onChange={(e) =>
-                                    set({ ...d, goal: e.target.value })
-                                }
-                            />
-                            {msg("goal")}
-                        </label>
+                        <label htmlFor="goal">Task goal</label>
+                        <textarea
+                            {...attrs("goal")}
+                            rows={3}
+                            maxLength={4096}
+                            placeholder="Describe the work and what a successful result contains."
+                            value={d.goal}
+                            onChange={(e) =>
+                                set({ ...d, goal: e.target.value })
+                            }
+                        />
+                        {msg("goal")}
                         <div className="subhead">
                             <h3>Artifact targets</h3>
                             <span className="validation-tag">

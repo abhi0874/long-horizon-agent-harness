@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import {
-    LineChart,
-    Line,
+    AreaChart,
+    Area,
     CartesianGrid,
     XAxis,
     YAxis,
@@ -75,7 +75,7 @@ export function Activity({
                 <div className="plot">
                     {points.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
-                            <LineChart
+                            <AreaChart
                                 data={points}
                                 margin={{
                                     left: 0,
@@ -85,7 +85,7 @@ export function Activity({
                                 }}
                             >
                                 <CartesianGrid
-                                    stroke="#c1d4e6"
+                                    stroke="var(--border)"
                                     vertical={false}
                                     strokeDasharray="3 5"
                                 />
@@ -94,7 +94,7 @@ export function Activity({
                                     tickLine={false}
                                     axisLine={false}
                                     minTickGap={24}
-                                    tick={{ fontSize: 11, fill: "#46596a" }}
+                                    tick={{ fontSize: 11, fill: "var(--muted)" }}
                                 />
                                 <YAxis
                                     width={25}
@@ -105,26 +105,28 @@ export function Activity({
                                     ]}
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fontSize: 11, fill: "#46596a" }}
+                                    tick={{ fontSize: 11, fill: "var(--muted)" }}
                                 />
                                 <Tooltip
                                     labelFormatter={(s) => s + " UTC"}
                                     isAnimationActive={false}
                                 />
-                                <Line
+                                <Area
                                     name="Run starts"
                                     type="linear"
                                     dataKey="starts"
-                                    stroke="#345e83"
+                                    stroke="var(--focus)"
+                                    fill="var(--blue)"
+                                    fillOpacity={0.75}
                                     strokeWidth={2.2}
                                     dot={{
                                         r: 2.6,
-                                        fill: "#345e83",
+                                        fill: "var(--focus)",
                                         strokeWidth: 0,
                                     }}
                                     isAnimationActive={false}
                                 />
-                            </LineChart>
+                            </AreaChart>
                         </ResponsiveContainer>
                     ) : (
                         <span>Activity unavailable</span>

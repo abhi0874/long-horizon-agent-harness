@@ -128,7 +128,7 @@ try {
                 readFileSync("node_modules/axe-core/axe.min.js", "utf8"),
             );
             await checkAccessibility(page);
-            if (width === 390) {
+            if (width < 768) {
                 const digest = page.getByRole("textbox", {
                     name: "Expected SHA-256 for target 1",
                     exact: true,
@@ -152,6 +152,19 @@ try {
                                 .getBoundingClientRect().top,
                     ),
                 );
+                const main = page.getByRole("main");
+                const dock = await page.getByRole("button", { name: "Review configuration" }).boundingBox();
+                assert(dock && dock.y + dock.height <= height);
+                const viewport = await main.boundingBox();
+                assert(viewport && viewport.y + viewport.height <= dock.y);
+                for (const label of ["Task goal", "Step budget", "Time limit (seconds)"]) {
+                    const field = page.getByLabel(label, { exact: true });
+                    await field.focus();
+                    await field.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
+                    const box = await field.boundingBox();
+                    assert(box && box.y >= viewport.y && box.y + box.height <= dock.y);
+                }
+                await main.evaluate((el) => el.scrollTo(0, 0));
                 await page.evaluate(() => {
                     document.activeElement.blur();
                     scrollTo(0, 0);
@@ -251,6 +264,9 @@ try {
     }
     const start = page.getByRole("button", { name: "Start execution" });
     await start.waitFor();
+    const taskRow = page.locator(".task-row summary").first();
+    await taskRow.locator("small").filter({ hasText: /^pending$/ }).waitFor();
+    assert.equal(await taskRow.locator("svg circle").count(), 1);
     assert.equal(starts.length, 0);
     if (!live) {
         await page.route(
@@ -324,6 +340,8 @@ try {
         );
         await page.evaluate(() => window.interruptJournal());
         await resumed;
+        await taskRow.locator("small").filter({ hasText: /^active$/ }).waitFor();
+        assert.equal(await taskRow.locator("svg circle").count(), 2);
         await captures("running");
         backend.stdin.write("release\n");
     }
@@ -331,6 +349,8 @@ try {
         .locator('.ws-status[data-status="succeeded"]')
         .waitFor({ timeout: 120000 });
     await page.getByText("Journal complete", { exact: true }).waitFor();
+    await taskRow.locator("small").filter({ hasText: /^succeeded$/ }).waitFor();
+    assert.equal(await taskRow.locator("svg path").count(), 1);
     if (!live) await captures("completed");
     assert.equal(starts.length, 1);
     backend.stdin.write("verify\n");

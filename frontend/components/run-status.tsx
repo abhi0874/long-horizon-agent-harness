@@ -7,6 +7,10 @@ import {
     ArrowRight,
     Blocks,
     CheckCircle2,
+    Circle,
+    CircleDot,
+    CircleX,
+    CircleMinus,
     ChevronRight,
     Clock3,
     Flag,
@@ -30,6 +34,19 @@ import { remaining, type JournalEvent, commits } from "../lib/workspace";
 import { RunControls } from "./run-controls";
 import { Modal, useRunCommands } from "./shell";
 import { useWorkspace } from "../lib/use-workspace";
+
+const taskIcons = {
+    succeeded: CheckCircle2,
+    active: CircleDot,
+    pending: Circle,
+    failed: CircleX,
+    stopped: CircleMinus,
+} satisfies Record<Wire["TaskStatus"], typeof Circle>;
+
+function TaskIndicator({ status }: { status: Wire["TaskStatus"] }) {
+    const Icon = taskIcons[status];
+    return <Icon size={16} aria-hidden="true" />;
+}
 
 function time(us: string) {
     return new Date(Number(BigInt(us) / 1000n)).toISOString().slice(11, 19);
@@ -590,7 +607,7 @@ export function RunStatus({
                                 {data.tasks.map((t) => (
                                     <details key={t.id} className="task-row">
                                         <summary>
-                                            <CheckCircle2 size={16} />
+                                            <TaskIndicator status={t.status} />
                                             <span>{t.description}</span>
                                             <small>{t.status}</small>
                                         </summary>

@@ -1,6 +1,6 @@
 [project]
 name = "long-horizon-agent-harness"
-version = "1.1.0"
+version = "1.1.1"
 description = "Local-first agent harness with durable execution, offline replay, and the Horizon web interface"
 license = "MIT"
 license-files = ["LICENSE"]

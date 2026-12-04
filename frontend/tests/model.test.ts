@@ -47,11 +47,13 @@ test("text and focus tokens meet AA contrast on their assigned surfaces", async 
         const v = [luminance(a), luminance(b)].sort((a, b) => b - a);
         return (v[0] + 0.05) / (v[1] + 0.05);
     }
-    for (const surface of ["white", "blue", "cream", "lavender", "sage"]) {
+    for (const surface of ["white", "canvas", "blue", "cream", "lavender", "sage"]) {
         assert(contrast(token("ink"), token(surface)) >= 4.5);
-        assert(contrast("#555555", token(surface)) >= 4.5);
+        assert(contrast(token("muted"), token(surface)) >= 4.5);
         assert(contrast(token("focus"), token(surface)) >= 3);
     }
-    assert(contrast(token("muted"), token("white")) >= 4.5);
+    assert(contrast(token("white"), token("panel-dark")) >= 4.5);
+    assert(contrast(token("rail-text"), token("rail")) >= 4.5);
+    assert(contrast(token("line-strong"), token("white")) >= 3);
     assert(contrast(token("blue"), token("rail")) >= 4.5);
 });
