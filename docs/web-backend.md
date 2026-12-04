@@ -14,7 +14,7 @@ uv run --locked --no-dev --extra web python -m long_horizon_agent_harness.web \
 
 The launcher creates a private catalog directory or opens an existing owner-only directory. Choose a dedicated root with trusted ancestors. Direct children can be qualifying CLI runs or API-created runs. The example limits new executions to the two named tools. Omit the flags to expose the installed V3 registry subject to each run's policy. Shell, Python and tests require exact operator approval in the restricted Docker workflow. HTTP has no command-console, arbitrary path or container-management endpoint.
 
-Only the numeric IPv4 loopback address is bound. Use the local Ollama setup in the operations guide for live work. Startup validates the selected operator configuration. External inference is blocked by the free-only policy. Gemini contract tests use deterministic fixtures. A health request checks the qualified model on port 11439 and the fixed local Docker socket. An unavailable Docker service affects Docker tasks. Storage health reports catalog accessibility. [Local model setup](operations.md)
+Only the numeric IPv4 loopback address is bound. Use the local Ollama setup in the operations guide for live work. Startup validates the selected operator configuration. External inference is disabled by default. The local launcher can offer Gemini with an explicit launch flag and per-run consent. The capability reports configuration only. [Gemini setup](frontend.md#run-with-gemini) A health request checks the qualified model on port 11439 and the fixed local Docker socket. An unavailable Docker service affects Docker tasks. Storage health reports catalog accessibility. [Local model setup](operations.md)
 
 ## Authenticate and submit
 

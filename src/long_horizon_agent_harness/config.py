@@ -4,7 +4,7 @@ import os
 import re
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal, Self
+from typing import Final, Literal, Self, get_args
 
 from dotenv.parser import parse_stream
 from pydantic import (
@@ -19,6 +19,11 @@ from pydantic import (
 from .safety import Credentials
 
 OPENAI_BASE = "https://api.openai.com/v1"
+GeminiModel = Literal[
+    "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash"
+]
+GEMINI_MODEL: Final = "gemini-3.1-flash-lite"
+GEMINI_MODELS: Final[tuple[GeminiModel, ...]] = get_args(GeminiModel)
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 
@@ -32,6 +37,9 @@ class RunConfig(BaseModel):
     )
     endpoint: str | None = Field(
         default=None, repr=False, exclude_if=lambda v: v is None
+    )
+    gemini_consent: Literal[True] | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
     fallback_order: Literal["native,compatible", "compatible,native"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -57,6 +65,10 @@ class RunConfig(BaseModel):
             or self.max_output_tokens > self.max_tokens
         ):
             raise ValueError("Per-request limit exceeds run budget")
+        if self.gemini_consent and (
+            self.provider != "gemini" or self.model not in GEMINI_MODELS
+        ):
+            raise ValueError("Gemini consent requires the offered Gemini model")
         if self.fallback_order and (
             self.provider != "ollama"
             or self.model != "qwen3.8:latest"
@@ -91,6 +103,7 @@ class RunConfig(BaseModel):
 
 _PUBLIC_FIELDS = (
     "fallback_order",
+    "gemini_consent",
     "endpoint",
     "provider",
     "model",
@@ -104,7 +117,11 @@ _PUBLIC_FIELDS = (
     "timeout_s",
     "max_retries",
 )
-_KEYS = {"HARNESS_" + name.upper(): name for name in _PUBLIC_FIELDS}
+_KEYS = {
+    "HARNESS_" + name.upper(): name
+    for name in _PUBLIC_FIELDS
+    if name != "gemini_consent"
+}
 _CREDENTIAL = "HARNESS_GEMINI_API_KEY"
 
 

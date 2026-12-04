@@ -329,6 +329,15 @@ export function Settings({
                                 </dd>
                                 <dt>Observed model</dt>
                                 <dd>{probe?.model ?? "Unavailable"}</dd>
+                                {data.cap.gemini_model && (
+                                    <>
+                                        <dt>Optional cloud model</dt>
+                                        <dd>
+                                            {data.cap.gemini_model} ·
+                                            Configured, requires consent per run
+                                        </dd>
+                                    </>
+                                )}
                             </dl>
                         </section>
                         <section className="inspect-panel sage">

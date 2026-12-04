@@ -616,6 +616,8 @@ export interface components {
                 [key: string]: number;
             };
             default_config: components["schemas"]["LocalConfig"];
+            /** Gemini Model */
+            gemini_model?: ("gemini-3.1-flash-lite" | "gemini-3.5-flash-lite" | "gemini-3.6-flash") | null;
             /** Restrictions */
             restrictions: string[];
             /** Routes */
@@ -753,6 +755,63 @@ export interface components {
             /** Ticket */
             ticket: string;
         };
+        /** ExecutionConfig */
+        ExecutionConfig: {
+            /** Compaction Percent */
+            compaction_percent?: number | null;
+            /** Fallback Order */
+            fallback_order?: ("native,compatible" | "compatible,native") | null;
+            /** Gemini Consent */
+            gemini_consent?: true | null;
+            /**
+             * Max Output Tokens
+             * @default 1024
+             */
+            max_output_tokens: number;
+            /**
+             * Max Retries
+             * @default 1
+             */
+            max_retries: number;
+            /**
+             * Max Steps
+             * @default 100
+             */
+            max_steps: number;
+            /**
+             * Max Tokens
+             * @default 16384
+             */
+            max_tokens: number;
+            /**
+             * Model
+             * @default qwen3.8:latest
+             */
+            model: "qwen3.8:latest" | ("gemini-3.1-flash-lite" | "gemini-3.5-flash-lite" | "gemini-3.6-flash");
+            /**
+             * Provider
+             * @default ollama
+             * @enum {string}
+             */
+            provider: "ollama" | "gemini";
+            /**
+             * Stuck Recoveries
+             * @default 2
+             */
+            stuck_recoveries: number;
+            /** Stuck Threshold */
+            stuck_threshold?: number | null;
+            /**
+             * Time Limit S
+             * @default 600
+             */
+            time_limit_s: number;
+            /**
+             * Timeout S
+             * @default 30
+             */
+            timeout_s: number;
+        };
         /** HealthView */
         HealthView: {
             /** Digest */
@@ -806,6 +865,8 @@ export interface components {
             compaction_percent?: number | null;
             /** Fallback Order */
             fallback_order?: ("native,compatible" | "compatible,native") | null;
+            /** Gemini Consent */
+            gemini_consent?: null;
             /**
              * Max Output Tokens
              * @default 1024
@@ -1026,7 +1087,7 @@ export interface components {
         /** RunView */
         RunView: {
             budget: components["schemas"]["BudgetView"];
-            config: components["schemas"]["LocalConfig"] | null;
+            config: components["schemas"]["ExecutionConfig"] | null;
             /** Created Us */
             created_us: string;
             /** Elapsed Us */
@@ -1064,6 +1125,8 @@ export interface components {
             compaction_percent: number | null;
             /** Fallback Order */
             fallback_order: ("native,compatible" | "compatible,native") | null;
+            /** Gemini Consent */
+            gemini_consent?: true | null;
             /** Max Output Tokens */
             max_output_tokens: number;
             /** Max Retries */
@@ -1072,16 +1135,13 @@ export interface components {
             max_steps: number;
             /** Max Tokens */
             max_tokens: number;
-            /**
-             * Model
-             * @constant
-             */
-            model: "qwen3.8:latest";
+            /** Model */
+            model: "qwen3.8:latest" | ("gemini-3.1-flash-lite" | "gemini-3.5-flash-lite" | "gemini-3.6-flash");
             /**
              * Provider
-             * @constant
+             * @enum {string}
              */
-            provider: "ollama";
+            provider: "ollama" | "gemini";
             /** Stuck Recoveries */
             stuck_recoveries: number;
             /** Stuck Threshold */
@@ -1570,7 +1630,7 @@ export interface operations {
             query?: {
                 q?: string;
                 status?: components["schemas"]["RunStatus"] | null;
-                route?: ("native" | "compatible") | null;
+                route?: ("native" | "compatible" | "gemini") | null;
                 created_from?: number | null;
                 created_to?: number | null;
                 sort?: "created" | "duration" | "steps";

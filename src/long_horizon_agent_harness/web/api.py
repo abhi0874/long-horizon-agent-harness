@@ -10,6 +10,7 @@ import time
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import quote
@@ -21,8 +22,15 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from .. import __version__
+from ..adapters import HTTPProvider
 from ..command_service import operator_stop
-from ..config import container_mode, load_config
+from ..config import (
+    GEMINI_MODEL,
+    GEMINI_MODELS,
+    GeminiModel,
+    container_mode,
+    load_config,
+)
 from ..engine import wall_us
 from ..ollama import MODEL, MODEL_DIGEST, Ollama, _local
 from ..providers import Provider, ProviderError
@@ -37,7 +45,7 @@ from .bundle import Bundle
 from .paging import Pages
 from .security import Boundary, Gate, display, failure
 from .store import Catalog, Entry, regular
-from .workers import Supervisor
+from .workers import GeminiFactory, Supervisor
 
 Limit = Annotated[int, Query(ge=1, le=100)]
 Cursor = Annotated[str | None, Query(max_length=128)]
@@ -58,17 +66,42 @@ def create_app(
     allowed: frozenset[str] | None = None,
     max_runs: int = 500,
     ui: Path | None = None,
+    enable_gemini: bool = False,
+    gemini_model: GeminiModel = GEMINI_MODEL,
+    gemini_provider: GeminiFactory | None = None,
 ) -> FastAPI:
     if container_mode() is not None:
         raise ValueError("Host service required")
     config, creds = load_config()
+    if gemini_model not in GEMINI_MODELS:
+        raise ValueError("Invalid Gemini launch model")
+    offered_gemini = gemini_model if enable_gemini else None
+    if enable_gemini and not creds.gemini_api_key:
+        raise ValueError("Gemini requires HARNESS_GEMINI_API_KEY")
     public = display(creds)
+    restrictions = (
+        [
+            "Host loopback only",
+            "Ollama by default. Gemini requires consent for each run.",
+        ]
+        if enable_gemini
+        else RESTRICTIONS
+    )
     defaults = c.LocalConfig.model_validate(config.public_record())
     tools = frozenset(Registry.specs) if allowed is None else allowed
     if not tools <= Registry.specs.keys() or not 1 <= port <= 65535:
         raise ValueError("Invalid launcher configuration")
     cat = Catalog(root.absolute(), creds, ceiling=max_runs)
-    workers = Supervisor(root.absolute(), creds, tools, provider)
+    workers = Supervisor(
+        root.absolute(),
+        creds,
+        tools,
+        provider,
+        (gemini_provider or partial(HTTPProvider, allow_gemini=True))
+        if enable_gemini
+        else None,
+        offered_gemini,
+    )
     gate = Gate(port, workers.revoke)
     pages = Pages()
 
@@ -164,11 +197,13 @@ def create_app(
             regular(cat.fd, ".web-settings")
         except FileNotFoundError:
             return c.Settings(
-                generation=0, defaults=defaults, restrictions=RESTRICTIONS
+                generation=0, defaults=defaults, restrictions=restrictions
             )
         fd = os.open(".web-settings", os.O_NOFOLLOW | os.O_RDONLY, dir_fd=cat.fd)
         with os.fdopen(fd, "rb") as f:
-            return c.Settings.model_validate_json(f.read(65537))
+            return c.Settings.model_validate_json(f.read(65537)).model_copy(
+                update={"restrictions": restrictions}
+            )
 
     @api.get("/settings")
     def get_settings() -> c.Settings:
@@ -185,7 +220,7 @@ def create_app(
             updated = c.Settings(
                 generation=current.generation + 1,
                 defaults=body.defaults,
-                restrictions=RESTRICTIONS,
+                restrictions=restrictions,
             )
             with tempfile.NamedTemporaryFile(
                 dir=cat.root, prefix=".settings-", delete=False
@@ -212,8 +247,9 @@ def create_app(
                 "page_size": 100,
             },
             routes=["compatible", "native"],
+            gemini_model=offered_gemini,
             approval_required=sorted(tools & views.SENSITIVE),
-            restrictions=RESTRICTIONS,
+            restrictions=restrictions,
         )
 
     async def docker_health() -> c.Health:
@@ -262,7 +298,10 @@ def create_app(
 
     def status(e: Entry) -> c.RunView:
         with cat.opened(e) as (repo, _):
-            return safe(views.summary(repo, e.key, workers.busy(e.key), tools), public)
+            return safe(
+                views.summary(repo, e.key, workers.busy(e.key), tools, offered_gemini),
+                public,
+            )
 
     @contextmanager
     def read(key: str) -> Iterator[tuple[Repository, Workspace]]:
@@ -287,6 +326,8 @@ def create_app(
 
     @api.post("/runs", status_code=201, responses={200: {"model": c.RunView}})
     def submit(body: c.Create, response: Response) -> c.RunView:
+        if not views.provider_enabled(body.config, offered_gemini):
+            raise c.Forbidden
         allow = set(body.policy.allow)
         if not allow <= tools or not allow.intersection(views.SENSITIVE) <= set(
             body.policy.require_approval
@@ -304,7 +345,7 @@ def create_app(
         request: Request,
         q: Annotated[str, Query(max_length=128)] = "",
         status_filter: Annotated[RunStatus | None, Query(alias="status")] = None,
-        route: Literal["native", "compatible"] | None = None,
+        route: Literal["native", "compatible", "gemini"] | None = None,
         created_from: int | None = None,
         created_to: int | None = None,
         sort: Literal["created", "duration", "steps"] = "created",
@@ -324,7 +365,12 @@ def create_app(
                     continue
                 if route and (
                     not r.config
-                    or route not in (r.config.fallback_order or "compatible").split(",")
+                    or route
+                    not in (
+                        ["gemini"]
+                        if r.config.provider == "gemini"
+                        else (r.config.fallback_order or "compatible").split(",")
+                    )
                 ):
                     continue
                 if (
@@ -418,7 +464,7 @@ def create_app(
         with cat.opened(e, writer=True) as (repo, _):
             r0 = repo.run()
             if (
-                views.local(repo, tools) is None
+                views.supported(repo, tools) is None
                 or r0.revision != body.expected_revision
                 or r0.status in views.TERMINAL
                 or r0.phase.value == "intent"
@@ -432,7 +478,12 @@ def create_app(
         key: str, request: Request, limit: Limit = 25, cursor: Cursor = None
     ) -> c.Page[c.ApprovalView]:
         with read(key) as (repo, _):
-            eligible = views.local(repo, tools) is not None and not workers.busy(key)
+            cfg = views.supported(repo, tools)
+            eligible = bool(
+                cfg
+                and views.provider_enabled(cfg, offered_gemini)
+                and not workers.busy(key)
+            )
             return window(
                 request,
                 lambda offset, n: [
@@ -460,7 +511,7 @@ def create_app(
         with cat.opened(e, writer=True) as (repo, _):
             a = views.approval(repo, aid, public)
             if (
-                views.local(repo, tools) is None
+                views.supported(repo, tools) is None
                 or a.binding != body.binding
                 or not a.decidable
                 or repo.run().revision != body.expected_revision

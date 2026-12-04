@@ -12,7 +12,7 @@ from pydantic import (
     model_validator,
 )
 
-from ..config import RunConfig
+from ..config import GEMINI_MODELS, GeminiModel, RunConfig
 from ..engine import Target
 from ..ownership import Conflict
 from ..state import Delegation, Digest, Id, Outcome, Phase, RunStatus, TaskStatus, Text
@@ -35,9 +35,10 @@ class DTO(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
 
 
-class LocalConfig(DTO):
-    provider: Literal["ollama"] = "ollama"
-    model: Literal["qwen3.8:latest"] = "qwen3.8:latest"
+class ExecutionConfig(DTO):
+    provider: Literal["ollama", "gemini"] = "ollama"
+    model: Literal["qwen3.8:latest"] | GeminiModel = "qwen3.8:latest"
+    gemini_consent: Literal[True] | None = None
     fallback_order: Literal["native,compatible", "compatible,native"] | None = None
     max_steps: int = Field(default=100, ge=1, le=LIMITS["max_steps"])
     max_tokens: int = Field(default=16384, ge=1, le=LIMITS["max_tokens"])
@@ -49,8 +50,20 @@ class LocalConfig(DTO):
     stuck_recoveries: int = 2
     compaction_percent: int | None = None
 
+    @field_validator("gemini_consent", mode="before")
+    @classmethod
+    def explicit_consent(cls, value: object) -> object:
+        if value is not None and value is not True:
+            raise ValueError("Consent must be explicitly true")
+        return value
+
     @model_validator(mode="after")
-    def validate_config(self) -> "LocalConfig":
+    def validate_config(self) -> "ExecutionConfig":
+        if self.provider == "ollama":
+            if self.model != "qwen3.8:latest":
+                raise ValueError("Invalid local model")
+        elif self.model not in GEMINI_MODELS or self.gemini_consent is not True:
+            raise ValueError("Gemini requires explicit run consent")
         self.domain()
         return self
 
@@ -58,11 +71,17 @@ class LocalConfig(DTO):
         return RunConfig.model_validate(self.model_dump())
 
 
-class SelectedConfig(LocalConfig):
+class LocalConfig(ExecutionConfig):
+    provider: Literal["ollama"] = "ollama"
+    model: Literal["qwen3.8:latest"] = "qwen3.8:latest"
+    gemini_consent: None = None
+
+
+class SelectedConfig(ExecutionConfig):
     """Complete operator selection captured at submission, including nullable policies."""
 
-    provider: Literal["ollama"]
-    model: Literal["qwen3.8:latest"]
+    provider: Literal["ollama", "gemini"]
+    model: Literal["qwen3.8:latest"] | GeminiModel
     fallback_order: Literal["native,compatible", "compatible,native"] | None
     max_steps: int = Field(ge=1, le=LIMITS["max_steps"])
     max_tokens: int = Field(ge=1, le=LIMITS["max_tokens"])
@@ -183,7 +202,7 @@ class RunView(DTO):
     created_us: str
     elapsed_us: str | None
     manifest: Digest
-    config: LocalConfig | None
+    config: ExecutionConfig | None
     budget: BudgetView
     selectable_actions: list[Action]
     owner: Literal["web", "unknown"]
@@ -340,6 +359,7 @@ class Capabilities(DTO):
     default_config: LocalConfig
     ceilings: dict[str, int]
     routes: list[str]
+    gemini_model: GeminiModel | None = None
     approval_required: list[str]
     restrictions: list[str]
 

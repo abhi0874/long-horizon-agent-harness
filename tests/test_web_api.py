@@ -11,10 +11,19 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, cast
 
+import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from long_horizon_agent_harness.adapters import HTTPProvider
+from long_horizon_agent_harness.config import (
+    GEMINI_BASE,
+    GEMINI_MODEL,
+    GEMINI_MODELS,
+    GeminiModel,
+    RunConfig,
+)
 from long_horizon_agent_harness.ownership import Owner
 from long_horizon_agent_harness.providers import (
     ProviderRequest,
@@ -26,7 +35,9 @@ from long_horizon_agent_harness.safety import Credentials
 from long_horizon_agent_harness.web.api import create_app
 from long_horizon_agent_harness.web.contracts import LocalConfig
 from long_horizon_agent_harness.web.store import Catalog
+from long_horizon_agent_harness.web.workers import GeminiFactory
 
+GEMINI_CANARY = "synthetic-gemini-" + "web-canary"
 BASE = "http://127.0.0.1:8765"
 PREFIX = "/api/v1"
 
@@ -81,8 +92,22 @@ def submission() -> dict[str, Any]:
 
 
 @contextmanager
-def operator(root: Path, provider: type[Proof] = Proof) -> Iterator[TestClient]:
-    app = create_app(root, 8765, provider=provider)
+def operator(
+    root: Path,
+    provider: type[Proof] = Proof,
+    *,
+    enable_gemini: bool = False,
+    gemini_model: GeminiModel = GEMINI_MODEL,
+    gemini_provider: GeminiFactory | None = None,
+) -> Iterator[TestClient]:
+    app = create_app(
+        root,
+        8765,
+        provider=provider,
+        enable_gemini=enable_gemini,
+        gemini_model=gemini_model,
+        gemini_provider=gemini_provider,
+    )
     with TestClient(
         app,
         base_url=BASE,
@@ -196,6 +221,213 @@ def test_api_workflow(tmp_path: Path) -> None:
             client.get(PREFIX + "/runs?q=ORBIT").json()["items"][0]["key"]
             == final["key"]
         )
+
+
+class RejectOllama(Proof):
+    def generate(self, request: ProviderRequest) -> ProviderResponse:
+        raise AssertionError("This workflow must use the Gemini wire adapter")
+
+
+def gemini_fixture(config: RunConfig, creds: Credentials) -> HTTPProvider:
+    def respond(r: httpx.Request) -> httpx.Response:
+        assert r.url == f"{GEMINI_BASE}/models/{config.model}:generateContent"
+        assert r.headers["x-goog-api-key"] == GEMINI_CANARY
+        assert GEMINI_CANARY.encode() not in r.content
+        request = json.loads(r.content)
+        assert request["generationConfig"]["thinkingConfig"] == {
+            "thinkingLevel": "MINIMAL"
+        }
+        assert request["tools"][0]["functionDeclarations"][0]["name"] == "write_file"
+        if "Test provider quota" in request["contents"][0]["parts"][0]["text"]:
+            return httpx.Response(429)
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "finishReason": "STOP",
+                        "content": {
+                            "role": "model",
+                            "parts": [
+                                {
+                                    "functionCall": {
+                                        "name": "write_file",
+                                        "args": {
+                                            "path": "proof.txt",
+                                            "text": "ORBIT-7",
+                                            "expected": None,
+                                        },
+                                    }
+                                }
+                            ],
+                        },
+                    }
+                ],
+                "usageMetadata": {"promptTokenCount": 33, "candidatesTokenCount": 11},
+            },
+        )
+
+    class WireFixture(httpx.AsyncBaseTransport):
+        async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+            return respond(request)
+
+    return HTTPProvider(config, creds, transport=WireFixture(), allow_gemini=True)
+
+
+@pytest.mark.parametrize("model", GEMINI_MODELS)
+def test_gemini_web_opt_in_and_replay(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    model: GeminiModel,
+) -> None:
+    monkeypatch.setenv("HARNESS_GEMINI_API_KEY", GEMINI_CANARY)
+    payload = submission()
+    payload["config"].update(provider="gemini", model=model, gemini_consent=True)
+    with operator(tmp_path) as client:
+        assert client.get(PREFIX + "/capabilities").json()["gemini_model"] is None
+        assert client.post(PREFIX + "/runs", json=payload).status_code == 403
+        assert not list(tmp_path.glob("*/state.db"))
+    with operator(
+        tmp_path,
+        RejectOllama,
+        enable_gemini=True,
+        gemini_provider=gemini_fixture,
+        gemini_model=model,
+    ) as client:
+        caps = client.get(PREFIX + "/capabilities")
+        assert GEMINI_CANARY not in caps.text
+        assert caps.json()["gemini_model"] == model
+        assert caps.json()["default_config"]["provider"] == "ollama"
+        for changes in (
+            {"gemini_consent": None},
+            {"gemini_consent": 1},
+            {"model": "other"},
+            {"fallback_order": "native,compatible"},
+        ):
+            invalid = payload | {"config": payload["config"] | changes}
+            assert client.post(PREFIX + "/runs", json=invalid).status_code == 422
+        other = next(v for v in GEMINI_MODELS if v != model)
+        forged = payload | {"config": payload["config"] | {"model": other}}
+        assert client.post(PREFIX + "/runs", json=forged).status_code == 403
+        r = client.post(PREFIX + "/runs", json=payload)
+        assert r.status_code == 201, r.text
+        assert GEMINI_CANARY not in r.text
+        url = r.headers["location"]
+        assert (
+            client.post(
+                url + "/execute", json={"expected_revision": r.json()["revision"]}
+            ).status_code
+            == 202
+        )
+        pending = wait(client, url, "phase", "await_approval")
+        approval = client.get(url + "/approvals").json()["items"][0]
+        decision = {
+            "decision": "approve",
+            "binding": approval["binding"],
+            "expected_revision": pending["revision"],
+        }
+        assert (
+            client.post(
+                url + "/approvals/" + approval["id"] + "/decision", json=decision
+            ).status_code
+            == 202
+        )
+        final = wait(client, url, "status", "succeeded")
+        assert final["budget"]["charged_steps"] == 2
+        assert final["budget"]["charged_tokens"] == 44
+        assert final["budget"]["held_tokens"] == 0
+        assert client.get(url + "/events").text.find(GEMINI_CANARY) == -1
+        artifact = client.get(url + "/artifacts").json()["items"][0]
+        assert (
+            client.get(url + "/artifacts/" + artifact["id"] + "/download").content
+            == b"ORBIT-7"
+        )
+        history = client.get(PREFIX + "/runs?route=gemini").json()["items"]
+        assert [r["key"] for r in history] == [final["key"]]
+    with operator(tmp_path) as client:
+        trace = client.post(
+            url + "/trace", json={"expected_revision": final["revision"]}
+        )
+        assert trace.status_code == 200 and GEMINI_CANARY not in trace.text
+        replay = client.post(
+            url + "/replay", json={"expected_revision": final["revision"]}
+        )
+        assert replay.status_code == 202
+        assert (
+            wait(client, PREFIX + "/jobs/" + replay.json()["job"], "state", "matched")[
+                "events"
+            ]
+            == final["revision"]
+        )
+        for p in tmp_path.glob("*/state.db*"):
+            assert GEMINI_CANARY.encode() not in p.read_bytes()
+
+
+def test_gemini_quota_failure_stops_and_charges_reservation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HARNESS_GEMINI_API_KEY", GEMINI_CANARY)
+    payload = submission()
+    payload["goal"] = "Test provider quota."
+    payload["config"].update(provider="gemini", model=GEMINI_MODEL, gemini_consent=True)
+    with operator(
+        tmp_path, RejectOllama, enable_gemini=True, gemini_provider=gemini_fixture
+    ) as client:
+        created = client.post(PREFIX + "/runs", json=payload)
+        url = created.headers["location"]
+        req = {"expected_revision": created.json()["revision"]}
+        assert client.post(url + "/execute", json=req).status_code == 202
+        run = wait(client, url, "status", "failed")
+        assert run["reason"] == "rate_limit"
+        assert run["budget"]["charged_steps"] == 1
+        assert (
+            run["budget"]["charged_tokens"]
+            == 8192 + payload["config"]["max_output_tokens"]
+        )
+        assert run["budget"]["unknown_usage_attempts"] == 1
+        assert run["budget"]["held_tokens"] == 0
+
+
+def test_gemini_switch_does_not_dispatch_an_existing_run(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HARNESS_GEMINI_API_KEY", GEMINI_CANARY)
+    payload = submission()
+    payload["config"].update(provider="gemini", model=GEMINI_MODEL, gemini_consent=True)
+    with operator(
+        tmp_path, RejectOllama, enable_gemini=True, gemini_provider=gemini_fixture
+    ) as client:
+        created = client.post(PREFIX + "/runs", json=payload)
+        assert created.status_code == 201
+        url = created.headers["location"]
+    with operator(
+        tmp_path,
+        RejectOllama,
+        enable_gemini=True,
+        gemini_model="gemini-3.5-flash-lite",
+        gemini_provider=gemini_fixture,
+    ) as client:
+        run = client.get(url).json()
+        assert run["config"]["model"] == GEMINI_MODEL
+        assert set(run["selectable_actions"]) == {"cancel"}
+        assert (
+            client.post(
+                url + "/execute", json={"expected_revision": run["revision"]}
+            ).status_code
+            == 409
+        )
+        assert client.get(url).json()["budget"]["charged_steps"] == 0
+
+
+def test_gemini_launcher_requires_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("HARNESS_GEMINI_API_KEY", raising=False)
+    with pytest.raises(ValueError, match="Gemini requires HARNESS_GEMINI_API_KEY"):
+        create_app(tmp_path, 8765, enable_gemini=True)
 
 
 @pytest.mark.parametrize(

@@ -13,6 +13,24 @@ uv run --locked --extra web python -m long_horizon_agent_harness.web \
 
 Open the launcher's one-time link directly in a local browser. The app clears the ticket from the address bar before exchange. A reload needs another launch link. SIGUSR1 to the launcher issues one. The server snapshots the selected build at startup. Restart it after rebuilding. Node and the package registry are used during development and build. Runtime requests stay on the numeric loopback origin. Use only a trusted export directory. [Backend setup and session protocol](web-backend.md)
 
+## Run with Gemini
+
+Ollama is the default. To run a new task without Ollama, use a dedicated Google AI Studio project with billing disabled. Check its active quota for the model you plan to use. Put the project's key in the checkout's private `.env` as `HARNESS_GEMINI_API_KEY`, with permissions restricted to your account. The launcher flag records the operator's decision to enable this route. The application cannot infer a project's billing status from its key. [Google billing](https://aistudio.google.com/docs/billing) · [Active quota](https://aistudio.google.com/rate-limit)
+
+Start the local launcher with the optional provider enabled.
+
+```sh
+uv run --locked --extra web python -m long_horizon_agent_harness.web \
+  --root .runs/horizon --ui frontend/out --port 8765 --enable-gemini \
+  --gemini-model gemini-3.5-flash-lite
+```
+
+The launcher offers one Gemini model at a time. It accepts `gemini-3.1-flash-lite` (the default), `gemini-3.5-flash-lite` and `gemini-3.6-flash`. A run keeps the model selected at creation. To continue it, launch with the same model. [Gemini model catalog](https://aistudio.google.com/docs/models)
+
+Open the one-time link and choose **New run → Advanced settings → Provider & advanced budgets → Google Gemini**. Acknowledge cloud transmission, review the configuration, create the run and select **Start execution**. Google receives the task and the context the engine selects, which can include tool results and artifact excerpts. Use synthetic or public task inputs. Google may review unpaid traffic under its applicable terms. Settings shows that the route is configured without probing Google or verifying the key. Gemini remains optional on each new run. [Google data terms](https://aistudio.google.com/docs/terms)
+
+Horizon keeps the key on the backend. The local engine still enforces per-attempt tool admission, approvals, deadlines and budgets. A Gemini rate-limit response stops that run after charging the attempt. Replay uses the stored responses and works with Gemini disabled. The offline browser fixture is `npm run browser:composer -- --gemini-fixture`. On December 4, 2026, the billing-disabled project completed a synthetic `gemini-3.5-flash-lite` run in 3.17 seconds under the same limits as a timed-out `gemini-3.1-flash-lite` run. The successful run used one model request and one workspace write, reported 523 input and 31 output tokens, verified the seven expected artifact bytes and replayed all seven events offline. The 3.1 attempt timed out at 20 seconds, charged its unknown-usage reservation locally and replayed all five events. Gemini 3.6 Flash has mocked verification. These observations cover one trial per tested live model.
+
 ## Dashboard behavior
 
 - The time selector changes the four metrics and chart together. Intervals begin at UTC midnight, Monday or the first of the month. Success uses terminal runs as its denominator. An empty denominator displays an em dash. Active runs reflect persisted running state. Charged tokens exclude outstanding holds. The chart's data table exposes the same UTC buckets to keyboard and screen-reader users.

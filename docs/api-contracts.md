@@ -2,6 +2,8 @@
 
 All routes below are relative to `/api/v1`. These are the frozen Step 30 wire contracts. Step 31 implements the backend. JSON uses strict Pydantic input types, rejects unknown fields, duplicate keys, floats for integers, oversize payloads and ambient provider settings from browsers. The [generated OpenAPI](openapi-v1.json) describes the implemented API. Client generation belongs to the frontend step. Authentication applies to all routes except the one-time session exchange. Every mutation, including inspection jobs, requires the current CSRF proof and exact Origin. [Session protocol](ui-security.md)
 
+The optional Gemini extension adds `gemini_model` to capabilities. A null value means the launcher offers Ollama only. When the launcher advertises Gemini, a run can select `provider: "gemini"` with that model, `gemini_consent: true` and no fallback order. Admission requires the stored Gemini model to match the launcher’s selection. A launcher with Gemini disabled rejects new cloud runs and cannot dispatch their inference. Settings defaults still select Ollama. The key stays in the backend configuration. Historical Gemini runs without this consent remain inspect-only. [Gemini setup](frontend.md#run-with-gemini)
+
 ## Types
 
 ```text
