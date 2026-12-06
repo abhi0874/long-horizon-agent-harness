@@ -1,0 +1,111 @@
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;color:#202c38;background:#f6f4ee}
+*{box-sizing:border-box}
+button,input,textarea,select{font-family:inherit}
+body{margin:0;display:grid;grid-template-columns:238px minmax(0,1fr)}
+a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:3px solid #447da3;outline-offset:3px}
+aside,header{background:#202c38;color:#f9fbfc}
+aside{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:24px 16px;overflow:auto}
+header{display:none}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:730;letter-spacing:-.035em;text-decoration:none;min-height:48px;padding:0 12px}
+.logo{display:grid;place-items:center;background:#dceaf2;width:29px;height:29px;border-radius:9px}
+.logo:before{content:"";width:16px;height:8px;background:#202c38;border-radius:10px 10px 0 0;border-bottom:2px solid #dceaf2;box-shadow:0 2px #202c38}
+nav{margin:36px 0 24px;display:grid;gap:5px}
+nav a,.repo{display:flex;gap:12px;align-items:center;padding:11px 14px;min-height:46px;text-decoration:none;border-radius:10px;font-weight:550}
+nav a:hover,.repo:hover{background:#354958}
+nav a[aria-current]{background:#dfebf2;color:#202c38}
+aside a:focus-visible,header :focus-visible{outline-color:#b4d7ed}
+.repo{margin-top:auto;font-size:14px;color:#d1dde5}
+.skip{position:fixed;z-index:8;top:8px;left:12px;transform:translateY(-180%);background:white;padding:10px}
+.skip:focus{transform:none}
+main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,74px);min-width:0}
+.context{display:flex;align-items:center;gap:12px;color:#55636e;font-size:14px;margin:0 0 34px}
+.context span{color:#81919a}
+h1,h2,h3{line-height:1.1;letter-spacing:-.025em;margin:0}
+h1{font-size:clamp(38px,4.7vw,66px);max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,35px);margin-bottom:17px}
+h3{font-size:18px;margin:20px 0 8px}
+.intro{color:#4c5b65;max-width:66ch;margin:18px 0 26px;font-size:clamp(16px,1.35vw,20px)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.button,summary{cursor:pointer;font:inherit;font-weight:600;min-height:44px}
+.button{display:inline-flex;align-items:center;padding:9px 17px;border-radius:11px;border:1px solid #a0a9ad;background:white;text-decoration:none}
+.button:hover{background:#e4edf1}
+.primary{background:#233341;color:white;border-color:#233341}
+.primary:hover{background:#354e61}
+figure,article{border-radius:20px;margin:28px 0 20px;border:1px solid #d5dddf}
+figure{padding:clamp(10px,2vw,22px);background:#dfebf2;max-width:900px}
+figure a,img{display:block;border-radius:10px}
+img{width:100%;height:auto}
+figcaption{margin:10px 0 0;font-size:14px;color:#405666}
+article{background:white;max-width:770px;padding:clamp(20px,3vw,38px)}
+article p{max-width:60ch}
+pre,code{background:#f4f4f0;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
+pre{padding:16px}code{padding:5px 8px}
+summary{padding:10px 4px}
+article details{border-top:1px solid #dbe0e1}
+.badge{display:inline-block;background:#ddebdc;color:#304a36;font-size:14px;border-radius:8px;padding:4px 10px;margin-bottom:14px}
+dl{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}
+dl div{background:#e6edf1;border-radius:12px;padding:12px 16px}dt{font-size:14px}dd{font-size:25px;font-weight:700;margin:0}
+@media(max-width:720px){body{display:block}aside{display:none}header{display:flex;align-items:start;justify-content:space-between;padding:9px 14px;position:relative}header summary{padding:10px 14px}header details[open] nav{margin:0}header details[open]{position:static}header:has(details[open]){display:block}header details[open] summary{position:absolute;top:10px;right:14px}header details[open] nav{margin-top:12px}main{padding:27px 19px}.context{margin-bottom:24px}}
+#task-form,#task-result{max-width:770px;background:white;border:1px solid #d5dddf;border-radius:20px;padding:clamp(20px,3vw,38px)}
+#task-form label{display:block;font-size:18px;font-weight:650}
+#task-form textarea{display:block;width:100%;margin-top:10px;padding:12px 15px;resize:vertical;border:1px solid #84949c;border-radius:10px;font:inherit;color:inherit}
+#task-form textarea:focus-visible{outline:3px solid #447da3;outline-offset:2px}
+#task-form p{color:#4c5b65;font-size:15px}
+#task-form button{font-family:inherit;font-size:16px;cursor:pointer}
+#task-form button:disabled{opacity:.65;cursor:wait}
+#task-result pre{font-family:inherit}
+
+#task-form .consent{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:500;margin:0 0 12px} .consent input{width:19px;height:19px;flex:none}
+#key-options {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#key-options legend { padding: 0; }
+#task-form .key-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #a0a9ad;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.key-option:has(input:checked) { background: #e4edf1; border-color: #607888; }
+.key-option input { width: 18px; height: 18px; flex: none; accent-color: #233341; }
+.key-option small { display: block; font-size: 14px; font-weight: 400; color: #4c5b65; }
+#personal-key { margin-bottom: 20px; }
+#provider-key {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #84949c;
+  border-radius: 10px;
+  font: inherit;
+}
+#provider-key:focus-visible, #key-options input:focus-visible {
+  outline: 3px solid #447da3;
+  outline-offset: 2px;
+}
+.provider-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.provider-fields > div { min-width: 0; }
+.provider-fields input, .provider-fields select {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #84949c;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.provider-fields :focus-visible { outline: 3px solid #447da3; outline-offset: 2px; }
+@media (max-width: 540px) { .provider-fields { grid-template-columns: 1fr; } }

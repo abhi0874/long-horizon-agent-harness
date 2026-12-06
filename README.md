@@ -6,6 +6,16 @@ The harness keeps a persistent task list, charges model and tool attempts before
 
 Milestone 4 adds Horizon’s overview, task composer and live workspace with committed events and budgets. It also includes approval decisions, cancellation, recovery, searchable run history, manifest-bound artifacts, source-linked memory, offline replay, trace export and settings. The browser uses an authenticated API bound to the host’s loopback address. The final local workflows and the history, palette, mobile inspection and control-size acceptance checks passed on the qualified host. [Frontend guide](docs/frontend.md) · [Milestone 4 checkpoint](docs/milestone-4-checkpoint.md)
 
+## Try Horizon
+
+Explore a recorded run from task submission through approval, artifact verification, and offline replay. The live playground runs short writing prompts and offers a text download. Choose the shared Gemini demo with up to two requests per IP per 10-minute window, or bring your own Gemini, OpenAI, Anthropic, OpenRouter, Groq, or Mistral AI key. Personal requests go directly from your browser to the selected provider and use its quota and billing settings. The full operator workspace runs locally. [Open the Horizon demo](https://horizon-walkthrough.vercel.app/) · [Try a live prompt](https://horizon-walkthrough.vercel.app/try.html) · [Browse the deployed demo source](public-demo/)
+
+[![Horizon demo landing page with links to the live prompt playground and recorded run](docs/images/demo/horizon-landing-1440.png)](https://horizon-walkthrough.vercel.app/)
+
+[Download v1.1.1 from GitHub Releases](https://github.com/abhi0874/long-horizon-agent-harness/releases/tag/v1.1.1) · [Browse workspace screenshots](docs/ui-wireframes.md) · [Read the benchmark results](docs/experiment-results.md) · [Review the optional Gemini integration for the local workspace](https://github.com/abhi0874/long-horizon-agent-harness/pull/1)
+
+## Architecture
+
 ```mermaid
 flowchart LR
     U[Local operator] --> C[Typer CLI]
@@ -156,9 +166,9 @@ Routine pytest and the configured quality workflow use offline fixtures. The int
 
 The host broker scopes web access and treats fetched text as untrusted. Docker has no network, runs as non-root with dropped capabilities, and receives bounded scratch space and read-only staged inputs. Docker shares a kernel and does not provide a hard security boundary. Arbitrary program execution requires exact approval. Keep local run directories, credentials and traces private. [Threat model](docs/security-and-threat-model.md)
 
-Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Broader model reliability, hosted CI for this candidate and other platforms remain unverified. One earlier Docker-backed grade failed for an unresolved reason. [Failure-injection evidence](docs/failure-injection-results.md) [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
+Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Broader model reliability and other platforms remain unverified. The v1.1.1 release passed all three GitHub Actions workflows. One earlier Docker-backed grade failed for an unresolved reason. [Failure-injection evidence](docs/failure-injection-results.md) [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
 
-Horizon runs on the host with a numeric loopback address. There is no hosted deployment. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. External inference remains blocked, and Gemini has mocked contract coverage. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
+The full Horizon workspace runs on the host with a numeric loopback address. The public demo provides a recorded run and a live writing playground. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. The v1.1.1 local release blocks external inference and has mocked Gemini contract coverage. The opt-in integration is available for review in pull request #1. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
 
 ## Licensing
 

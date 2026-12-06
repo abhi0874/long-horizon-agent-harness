@@ -1,0 +1,63 @@
+{
+  "headers": [
+    {
+      "source": "/((?!try[.]html$|trace[.]html$).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-6r7LeyGr6j/UsrGKsGRY0J22SFsiXK4nfuOGU9tP/sw='; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/try.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-6r7LeyGr6j/UsrGKsGRY0J22SFsiXK4nfuOGU9tP/sw='; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://api.groq.com https://api.mistral.ai; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/trace.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; img-src 'self'; font-src 'self' data:; script-src 'self' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-PGMRgQt9zTLnLxYrJfDUkWeCvmE7UYPcGzLa2RwvCpQ='; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/task.mjs": {
+      "maxDuration": 30
+    }
+  },
+  "regions": [
+    "iad1"
+  ]
+}

@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#202c38"><title>Try your own task · Horizon project demo</title><link rel="stylesheet" href="demo.css"><script type="module" src="composer.js"></script></head><body>
+<a class="skip" href="#content">Skip to content</a><aside><a class="brand" href="./"><span aria-hidden="true" class="logo"></span>Horizon</a><nav aria-label="Demo sections"><a href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a><a href="try.html" aria-current="page"><svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z"/></svg>Try your own task</a><a href="task.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10l3 3v15H5V3z M8 10h8 M8 14h6"/></svg>Task</a><a href="approval.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6"/></svg>Approval</a><a href="result.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h9l4 4v5 M4 4v16h6 M13 4v5h5 M13 17l3 3 5-6"/></svg>Result</a><a href="replay.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 7 M4 4v7h7"/></svg>Replay</a></nav><a class="repo" href="https://github.com/abhi0874/long-horizon-agent-harness">GitHub repository ↗</a></aside>
+<header><a class="brand" href="./"><span aria-hidden="true" class="logo"></span>Horizon</a><details><summary>Menu</summary><nav aria-label="Demo sections"><a href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a><a href="try.html" aria-current="page"><svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z"/></svg>Try your own task</a><a href="task.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h10l3 3v15H5V3z M8 10h8 M8 14h6"/></svg>Task</a><a href="approval.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6"/></svg>Approval</a><a href="result.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h9l4 4v5 M4 4v16h6 M13 4v5h5 M13 17l3 3 5-6"/></svg>Result</a><a href="replay.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 7 M4 4v7h7"/></svg>Replay</a></nav><a class="repo" href="https://github.com/abhi0874/long-horizon-agent-harness">GitHub repository ↗</a></details></header>
+<main id="content" tabindex="-1"><p class="context">Live playground</p><h1>Try your own task</h1><p class="intro">Enter a short writing task and download the answer as a text file.</p><form id="task-form" autocomplete="off">
+  <fieldset id="key-options">
+    <legend>Choose how to run</legend>
+    <label class="key-option">
+      <input type="radio" name="access" value="shared" aria-describedby="shared-help" checked>
+      <span><strong>Free demo</strong><small id="shared-help">No key needed. Up to 2 requests per IP in a 10-minute window, subject to shared quota.</small></span>
+    </label>
+    <label class="key-option">
+      <input type="radio" name="access" value="personal" aria-describedby="personal-help">
+      <span><strong>Use my own API key</strong><small id="personal-help">Choose a provider and use your own quota and billing settings.</small></span>
+    </label>
+  </fieldset>
+  <div id="personal-key" hidden>
+    <div class="provider-fields">
+      <div><label for="provider">Provider</label>
+        <select id="provider" disabled>
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option>
+          <option value="mistral">Mistral AI</option>
+        </select>
+      </div>
+      <div><label for="model">Text model ID</label>
+        <input id="model" value="gemini-3.5-flash-lite" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="model-help" disabled>
+      </div>
+    </div>
+    <p id="model-help">Use an exact text model ID your provider and key have access to.</p>
+    <label for="provider-key">Your provider API key</label>
+    <input type="password" id="provider-key" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512" aria-describedby="key-help" disabled>
+    <p id="key-help">Your browser sends the key directly to the selected provider and clears the field when you run the task. Usage and any charges apply to your provider account.</p>
+  </div>
+  <label for="goal">Your task</label>
+  <textarea id="goal" rows="4" maxlength="1500" required placeholder="For example, draft a short welcome note for a new teammate." aria-describedby="task-help"></textarea>
+  <p id="task-help">Your selected provider receives your prompt. Use synthetic or public information and check the provider’s data policy. Google may use free-tier Gemini inputs and outputs to improve its products. <a href="https://ai.google.dev/gemini-api/terms">Gemini terms</a>.</p>
+  <label class="consent"><input type="checkbox" id="consent" required> I’m 18 or older and agree to send this task to the selected provider.</label>
+  <button class="button primary" type="submit" disabled>Run task</button>
+  <noscript>Enable JavaScript to run a task.</noscript>
+</form>
+<p role="status" id="task-status"></p><p><a href="task.html">Explore the recorded run</a></p>
+<section id="task-result" hidden aria-labelledby="result-title">
+  <h2 id="result-title" tabindex="-1">Your result</h2>
+  <pre id="output"></pre>
+  <a class="button" download="result.txt" id="download">Download result.txt</a>
+</section>
+</main></body></html>
