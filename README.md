@@ -144,11 +144,22 @@ uv run --locked ruff format --check .
 uv run --locked mypy src tests smoke
 uv run --locked pytest --cov --cov-report=term-missing
 uv run --locked pytest -q integration
-uv run --locked python -m long_horizon_agent_harness.evaluation.runner --mode mock --arm both --repetitions 2
 git diff --check
 ```
 
 Routine pytest and the configured quality workflow use offline fixtures. The integration and benchmark commands require the local Docker image. Run Gitleaks 8.30.1 in directory mode against a temporary snapshot of intended tracked files with `--config .gitleaks.toml --redact=100`. Run its Git-history scan once commits exist.
+
+### Reproduce the offline benchmark check
+
+From the repository root, use the locked `uv` environment and the local Docker setup described above. Run both benchmark arms with the scripted provider:
+
+```sh
+uv run --locked python -m long_horizon_agent_harness.evaluation.runner --mode mock --arm both --repetitions 2
+```
+
+The command prints a JSON summary. With 16 tasks and two repetitions, expect 32 trials per arm. Check both end-to-end success and artifact acceptance: a correct artifact alone does not mean the workflow completed successfully.
+
+This verifies the benchmark with scripted responses; it does not reproduce the historical live-model scores. The November 29, 2026 Ollama retest used six selected tasks and three repetitions per arm. Horizon passed 18/18 and the iterative baseline passed 9/18. See the [experiment results](docs/experiment-results.md#final-benchmark-retest--november-29-2026-ist) for the setup, earlier failures, and limitations.
 
 ## Repository map
 
