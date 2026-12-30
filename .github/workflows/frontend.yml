@@ -31,6 +31,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run contracts && git diff --exit-code -- lib/schema.d.ts
       - run: npm run types && npm run lint && npm test && npm run build
+      - name: Build the public playground and test its API offline
+        working-directory: public-demo
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node ../smoke/playground-api.mjs
       - run: ./node_modules/.bin/playwright-core install --with-deps chromium firefox
       - name: Run offline browser and accessibility suites
         run: |
@@ -41,4 +47,5 @@ jobs:
             npm run browser:controls
             npm run browser:inspection
             npm run browser:settings
+            node ../smoke/playground.mjs "$browser"
           done

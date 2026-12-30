@@ -1,7 +1,5 @@
 import { generateText, GeminiError } from "./gemini.js";
 
-const instruction = "Respond to the visitor's task in concise plain text, within 150 words. You have no tools, files, or workspace access.";
-
 const chatProviders = new Map([
   ["openai", {url: "https://api.openai.com/v1/chat/completions", tokenField: "max_completion_tokens"}],
   ["openrouter", {url: "https://openrouter.ai/api/v1/chat/completions", tokenField: "max_completion_tokens"}],
@@ -18,7 +16,8 @@ const providerLabels = {
   mistral: "Mistral AI",
 };
 
-export async function generatePersonal(provider, model, goal, key) {
+export async function generatePersonal(provider, model, task, key) {
+  const {instruction, prompt} = task;
   if (provider === "gemini") {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(model)) throw new GeminiError("model");
     const availability = await fetch("/api/task", {
@@ -28,7 +27,7 @@ export async function generatePersonal(provider, model, goal, key) {
     });
     if (!availability.ok) throw new GeminiError("unavailable");
     if (!(await availability.json()).eligible) throw new GeminiError("region");
-    return generateText(goal, key, model);
+    return generateText(task, key, model);
   }
 
   const chat = chatProviders.get(provider);
@@ -52,10 +51,10 @@ export async function generatePersonal(provider, model, goal, key) {
       "anthropic-dangerous-direct-browser-access": "true"
     } : {"Content-Type": "application/json", Authorization: "Bearer " + key},
     body: JSON.stringify(anthropic ? {
-      model, system: instruction, messages: [{role: "user", content: goal}], max_tokens: 768
+      model, system: instruction, messages: [{role: "user", content: prompt}], max_tokens: 768
     } : {
       model,
-      messages: [{role: "system", content: instruction}, {role: "user", content: goal}],
+      messages: [{role: "system", content: instruction}, {role: "user", content: prompt}],
       [chat.tokenField]: 768,
       ...(provider === "openrouter" ? {plugins: [{id: "web", enabled: false}]} : {})
     })

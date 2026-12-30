@@ -1,0 +1,12 @@
+{
+  "name": "horizon-public-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@pydantic/monty": "1.7.0",
+    "esbuild": "0.28.2"
+  }
+}

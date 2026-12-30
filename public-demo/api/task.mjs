@@ -1,10 +1,11 @@
+import { taskPrompt } from "../tasks.js";
 import { generateText, GeminiError } from "../gemini.js";
 
 const origin = "https://horizon-walkthrough.vercel.app";
 // Reviewed subset of Google's supported free-client regions for this portfolio.
 const countries = new Set(("AR AU BD BR CA CL CO CR DO EC EG GH ID IL IN JP KE KH KR LK MA MX MY NG NP NZ PA PE PH PK PR PY QA SA SG TH TT TW US UY VN ZA AE BH JO KW OM TN TR").split(" "));
 const messages = {
-  invalid: "Enter a writing task of 1–1,500 characters.",
+  invalid: "Enter a task of 1–1,500 characters.",
   consent: "Confirm the age and prompt-sharing notice to run your task.",
   region: "Live generation is unavailable in your region. You can still explore the recorded run.",
   origin: "Open the public playground to run a task.",
@@ -27,16 +28,22 @@ export default async function handler(req, res) {
   if (req.method === "GET") return res.status(200).json({eligible});
   if (!eligible) return fail(403, "region");
   if (req.headers["content-type"]?.split(";")[0] !== "application/json") return fail(415, "invalid");
-  if (Number(req.headers["content-length"]) > 10000) return fail(413, "invalid");
+  if (Number(req.headers["content-length"]) > 20000) return fail(413, "invalid");
   const body = req.body;
-  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(k => !["goal","consent"].includes(k))) return fail(400, "invalid");
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(k => !["goal","consent","mode","sources"].includes(k))) return fail(400, "invalid");
   if (body.consent !== true) return fail(400, "consent");
   const goal = typeof body.goal === "string" ? body.goal.trim() : "";
-  if (!goal || goal.length > 1500) return fail(400, "invalid");
+  if (!goal || goal.length > (body.mode === "research" ? 180 : 1500)) return fail(400, "invalid");
+  let task;
+  try {
+    task = taskPrompt(body.mode ?? "write", goal, body.sources);
+  } catch {
+    return fail(400, "invalid");
+  }
   const key = process.env.PLAYGROUND_GEMINI_KEY;
   if (!key) return fail(503, "unavailable");
   try {
-    return res.status(200).json({text: await generateText(goal, key)});
+    return res.status(200).json({text: await generateText(task, key)});
   } catch (error) {
     if (error instanceof GeminiError && error.code === "quota") return fail(429, "quota");
     if (error instanceof GeminiError && error.code === "blocked") return fail(422, "blocked");

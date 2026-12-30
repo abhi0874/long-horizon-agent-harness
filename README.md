@@ -1,20 +1,38 @@
 # Long-Horizon Agent Harness
 
-A local-first Python harness for durable model and tool workflows, with the Horizon web interface for a single operator. This is a production-minded local project. Milestone 1 supports cited research reports, small tested Python projects, structured documents and static websites. Milestone 2 adds source-linked memory, sequential delegation, approval hardening, stuck detection and offline trace inspection. Milestone 3 adds two qualified local Ollama paths, bounded free-only fallback, failure-injection evidence and a containerized CLI. [Final V3 checkpoint](docs/milestone-3-checkpoint.md) The scripted provider powers offline regression tests.
+Horizon is a local-first Python agent harness with a web workspace for a single operator. It can produce cited reports, small tested Python projects, structured documents and static websites. Each run records its task list, model and tool attempts, approval decisions, budget charges and artifact hashes in SQLite. You can recover interrupted work and replay recorded decisions offline.
 
-The harness keeps a persistent task list, charges model and tool attempts before dispatch, and records approvals, results and artifact hashes in SQLite. It can reconcile an interrupted run and replay recorded decisions offline. The standalone CLI validates operator-supplied artifact hashes. The benchmark independently grades report evidence, code behavior, document structure and static site assets.
+**[Try the online playground](https://horizon-walkthrough.vercel.app/try.html)** · [Explore a recorded run](https://horizon-walkthrough.vercel.app/) · [Run the full workspace locally](#run-horizon-locally)
 
-Milestone 4 adds Horizon’s overview, task composer and live workspace with committed events and budgets. It also includes approval decisions, cancellation, recovery, searchable run history, manifest-bound artifacts, source-linked memory, offline replay, trace export and settings. The browser uses an authenticated API bound to the host’s loopback address. The final local workflows and the history, palette, mobile inspection and control-size acceptance checks passed on the qualified host. [Frontend guide](docs/frontend.md) · [Milestone 4 checkpoint](docs/milestone-4-checkpoint.md)
+## Try Horizon online
 
-## Try Horizon
+The playground runs in your browser without a local installation.
 
-Explore a recorded run from task submission through approval, artifact verification, and offline replay. The live playground runs short writing prompts and offers a text download. Choose the shared Gemini demo with up to two requests per IP per 10-minute window, or bring your own Gemini, OpenAI, Anthropic, OpenRouter, Groq, or Mistral AI key. Personal requests go directly from your browser to the selected provider and use its quota and billing settings. The full operator workspace runs locally. [Open the Horizon demo](https://horizon-walkthrough.vercel.app/) · [Try a live prompt](https://horizon-walkthrough.vercel.app/try.html) · [Browse the deployed demo source](public-demo/)
+| Mode | What you can try |
+| --- | --- |
+| **Write** | Enter a short prompt and download the answer as text. |
+| **Research** | Enter a topic such as *solar energy*. Read the cited summary, inspect the Wikipedia excerpts and download the report with source links. |
+| **Python** | Ask for a program, review or edit the draft, then select **Run Python**. You can also select **write your own code** to run a snippet without an API key. |
+
+For AI requests, choose the **Free demo** (shared Gemini, up to two requests per IP per ten minutes, subject to region and quota) or **Use my own API key**. Select Gemini, OpenAI, Anthropic, OpenRouter, Groq or Mistral AI and enter a supported text model ID. Your browser sends your personal key directly to the selected provider. Its access rules, quota and charges apply.
+
+The recorded walkthrough shows an operator approving a specific file write, verifying the artifact and replaying the run. The full workspace runs locally and adds multi-step execution, tool permissions, persistent memory, sequential delegation, recovery and live monitoring. [Playground source](public-demo/) · [Frontend guide](docs/frontend.md) · [Milestone 4 checkpoint](docs/milestone-4-checkpoint.md) · [V3 checkpoint](docs/milestone-3-checkpoint.md)
 
 [![Horizon demo landing page with links to the live prompt playground and recorded run](docs/images/demo/horizon-landing-1440.png)](https://horizon-walkthrough.vercel.app/)
 
 [Download v1.1.1 from GitHub Releases](https://github.com/abhi0874/long-horizon-agent-harness/releases/tag/v1.1.1) · [Browse workspace screenshots](docs/ui-wireframes.md) · [Read the benchmark results](docs/experiment-results.md) · [Review the optional Gemini integration for the local workspace](https://github.com/abhi0874/long-horizon-agent-harness/pull/1)
 
+### Online research and Python
+
+Research sends the topic to English Wikipedia. The selected model receives up to three introductory excerpts. Horizon checks that citation numbers refer to retrieved sources. Readers can open the excerpts and check individual claims. If the answer lacks usable citations, Horizon shows the retrieved excerpts on their own.
+
+Python runs only when the visitor selects **Run Python**. A fresh browser worker uses a self-hosted [Monty](https://github.com/pydantic/monty) WebAssembly interpreter with a two-second execution budget, an 8 MB interpreter memory limit and a 12,000-character output limit. It supports a Python subset with no network, host files or package installs. The first run downloads about 9 MB. The full Docker and research workflows remain local.
+
+To rebuild the playground, run `npm ci --ignore-scripts && npm run build` in `public-demo/`. With the frontend development dependencies and browser installed, run `node smoke/playground-api.mjs` and `node smoke/playground.mjs chromium` from the repository root. These checks use synthetic provider responses.
+
 ## Architecture
+
+Both the CLI and web workspace use the same execution engine. It reserves budget before dispatch, detects repeated actions and can switch between two local Ollama API paths within a shared budget. The web interface connects to an authenticated loopback API. The scripted provider powers offline regression tests.
 
 ```mermaid
 flowchart LR
@@ -46,7 +64,7 @@ The screenshot shows a synthetic recovery test with a fixed clock. Its token cha
 
 ## Prerequisites and installation
 
-Run the following commands from the repository root using uv, Git and Python 3.12.13 on a local filesystem. Platform qualification was on Apple Silicon macOS. Routine checks use the locked Python environment. Live tasks require Ollama and the cached `qwen3.8:latest` identified by the API digest below. Docker-backed tasks and grading require the existing local Unix socket at `~/.docker/run/docker.sock` and the cached linux/amd64 image identified in the sandbox guide. The review package contains source, synthetic fixtures and documentation. Live demos require the exact model in your local cache, and Docker validation requires the pinned image. [Sandbox guide](docs/tools-and-sandbox.md)
+For the full local workspace, run the following commands from the repository root using uv, Git and Python 3.12.13 on a local filesystem. Platform qualification was on Apple Silicon macOS. Routine checks use the locked Python environment. Local live tasks require Ollama and the cached `qwen3.8:latest` identified by the API digest below. Docker-backed tasks and grading require the existing local Unix socket at `~/.docker/run/docker.sock` and the cached linux/amd64 image identified in the sandbox guide. The review package contains source, synthetic fixtures and documentation. Live demos require the exact model in your local cache, and Docker validation requires the pinned image. [Sandbox guide](docs/tools-and-sandbox.md)
 
 ```sh
 uv python install 3.12.13
@@ -157,7 +175,8 @@ Routine pytest and the configured quality workflow use offline fixtures. The int
 | `src/long_horizon_agent_harness/` | CLI, execution engine, persistence, providers, sandbox, research and evaluation |
 | `tests/` | Routine offline tests, including process-kill recovery and synthetic endurance |
 | `frontend/` | Horizon static UI, locked npm dependencies and browser verification |
-| `integration/`, `smoke/` | Local Docker integrations and opt-in Ollama checks and demo |
+| `public-demo/` | Online writing, cited research and browser-based Python playground |
+| `integration/`, `smoke/` | Docker integrations, local Ollama demos and offline playground checks |
 | `fixtures/` | Reviewed synthetic research corpora |
 | `docs/`, `.github/workflows/` | Architecture, evidence and verification workflows |
 | `.runs/` | Private, ignored journals, artifacts and experimental records |
@@ -168,7 +187,7 @@ The host broker scopes web access and treats fetched text as untrusted. Docker h
 
 Recovery assumes a trusted local filesystem and cooperating processes. Unknown effects can pause a run. Replay requires compatible policy and intact recorded inputs and blobs. The 100-step result uses a scripted provider. Broader model reliability and other platforms remain unverified. The v1.1.1 release passed all three GitHub Actions workflows. One earlier Docker-backed grade failed for an unresolved reason. [Failure-injection evidence](docs/failure-injection-results.md) [Architecture](docs/architecture.md) · [Persistence](docs/persistence.md) · [Recovery and replay](docs/durability-and-replay.md) · [Research](docs/research.md) · [Provider evidence](docs/ollama-validation.md) · [Evaluation](docs/evaluation.md)
 
-The full Horizon workspace runs on the host with a numeric loopback address. The public demo provides a recorded run and a live writing playground. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. The v1.1.1 local release blocks external inference and has mocked Gemini contract coverage. The opt-in integration is available for review in pull request #1. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
+The full Horizon workspace runs on the host with a numeric loopback address. The public demo provides a recorded run and a browser playground. Chromium and Firefox passed the full browser suites. Native Safari core flows were tested with an instrumented local build after WebDriver session setup timed out. VoiceOver announced the Settings session control’s label. Its spoken role remains unconfirmed. HTML artifacts open as source or downloads. The v1.1.1 local release blocks external inference and has mocked Gemini contract coverage. The opt-in integration is available for review in pull request #1. Cross-platform qualification is limited to the documented Apple Silicon setup. [Browser evidence and limitations](docs/milestone-4-checkpoint.md)
 
 ## Licensing
 

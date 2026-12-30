@@ -7,7 +7,7 @@ export class GeminiError extends Error {
   }
 }
 
-export async function generateText(goal, key, model = "gemini-3.5-flash-lite") {
+export async function generateText({mode, prompt, instruction}, key, model = "gemini-3.5-flash-lite") {
   const response = await fetch(models + encodeURIComponent(model) + ":generateContent", {
     method: "POST",
     cache: "no-store",
@@ -16,8 +16,8 @@ export async function generateText(goal, key, model = "gemini-3.5-flash-lite") {
     signal: AbortSignal.timeout(25000),
     headers: {"Content-Type": "application/json", "x-goog-api-key": key},
     body: JSON.stringify({
-      systemInstruction: {parts: [{text: "You are the writing assistant in a professional portfolio demo. Respond to the visitor's writing task in concise plain text, within 150 words. You have no tools, files, or access to a workspace."}]},
-      contents: [{role: "user", parts: [{text: goal}]}],
+      systemInstruction: {parts: [{text: instruction}]},
+      contents: [{role: "user", parts: [{text: prompt}]}],
       generationConfig: {candidateCount: 1, maxOutputTokens: 768}
     })
   });
@@ -36,6 +36,7 @@ export async function generateText(goal, key, model = "gemini-3.5-flash-lite") {
     .filter(part => part?.thought !== true && typeof part?.text === "string")
     .map(part => part.text).join("").trim();
   if (!result || result.length > 12000) throw new GeminiError("blocked");
+  if (mode !== "write") return result;
   const sources = candidate.citationMetadata?.citationSources ?? [];
   const citations = sources.map(source => source?.uri)
     .filter(uri => typeof uri === "string" && /^https?:\/\//i.test(uri));

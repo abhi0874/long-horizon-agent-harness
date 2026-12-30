@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/((?!try[.]html$|trace[.]html$).*)",
+      "source": "/((?!try[.]html$|trace[.]html$|runtime/worker[.]js$).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -22,7 +22,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-6r7LeyGr6j/UsrGKsGRY0J22SFsiXK4nfuOGU9tP/sw='; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://api.groq.com https://api.mistral.ai; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+          "value": "default-src 'none'; img-src 'self'; font-src 'self'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-6r7LeyGr6j/UsrGKsGRY0J22SFsiXK4nfuOGU9tP/sw='; connect-src 'self' https://en.wikipedia.org https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://api.groq.com https://api.mistral.ai; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -40,6 +40,23 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'none'; img-src 'self'; font-src 'self' data:; script-src 'self' 'sha256-mdyfEbdJlN6SHgcGmnCb0lB+Bj4gibgNjsqYzV5wau0='; style-src 'self' 'sha256-PGMRgQt9zTLnLxYrJfDUkWeCvmE7UYPcGzLa2RwvCpQ='; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/runtime/worker.js",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",
